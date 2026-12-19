@@ -5,13 +5,12 @@
 3. [x] Migrate Build Dashboard to Docusaurus build pipeline.
 4. [x] Remove redundant `glib-compile-schemas` comments from `recipe.yml`.
 
-# 🛠️ Jules Implementation Plan: bluefin-wtg "Sanity-Gravity" Remediation
+# 🛠️ Implementation Plan: bluefin-wtg "Sanity-Gravity" Remediation
 
 **Architects:** The Cloud-Native Linux Professor & Jorge Castro
 **Objective:** Restore cryptographic SLSA Level 3 provenance, enforce true immutability, and implement cloud-native cattle-driven developer workflows.
-**Agent Assignee:** Jules
 
-This document outlines the strict, multi-round Pull Request strategy to remediate the bluefin-wtg repository. Jules is instructed to execute these rounds sequentially. No task or round is considered complete until its Exit Criteria can be mathematically or programmatically proven.
+This document outlines the strict, multi-round Pull Request strategy to remediate the bluefin-wtg repository. Execute these rounds sequentially. No task or round is considered complete until its Exit Criteria can be mathematically or programmatically proven. *(Note: this legacy plan predates the retirement of `.jules/` and `gemini-cli` in favor of Antigravity CLI `agy` and `agy-box`.)*
 
 ## ⭕ Round 1: Securing the Perimeter (The Podman Socket)
 
@@ -63,35 +62,34 @@ This document outlines the strict, multi-round Pull Request strategy to remediat
 
 **Goal:** Eradicate imperative bootstrapping (runtime installation) and lock dependencies to the image digest at build time.
 
-- [ ] **Task 3.1: Audit .jules/setup.sh**
-      Identify all imperative tool installations, specifically looking for `npm install -g @google/gemini-cli` and `pipx upgrade google-adk --ignore-installed`.
-  - **Exit Criteria:** The `setup.sh` file is stripped of all global package installation commands.
+- [x] **Task 3.1: Retire Legacy Agent Setup & Deprecated CLI**
+      Legacy cloud-VM agent setup and deprecated npm CLI have been retired in favor of Antigravity CLI `agy` inside `agy-box`.
+  - **Exit Criteria:** Legacy agent bootstrap directory and deprecated npm CLI references are removed.
 
 - [ ] **Task 3.2: Relocate to Build-Time Configuration**
-      Move these package installations into `recipes/recipe.yml` (via run modules) or the corresponding BlueBuild Containerfile script module.
+      Move active package definitions into `recipes/recipe.yml` (via run modules) or the corresponding BlueBuild Containerfile script module.
   - **Exit Criteria:** The package definitions exist solely in the OCI build manifests.
 
 - [ ] **Task 3.3: Implement Containerfile Additions**
-      Ensure the following lines (or BlueBuild equivalents) are executed during the image compile phase:
+      Ensure active agent/ADK tooling is installed declaratively at build time:
 
   ```Dockerfile
-  # Install global npm and pipx packages at BUILD time
-  RUN npm install -g @google/gemini-cli
+  # Install declarative tooling at BUILD time
   RUN pipx install google-adk
   ```
 
-  - **Exit Criteria:** CI build logs output the successful compilation and installation of both dependencies during the build layer cache step.
+  - **Exit Criteria:** CI build logs output the successful compilation and installation of `google-adk` during the build layer cache step.
 
 - [ ] **Task 3.4: Resolve PyYAML Conflicts**
       Remove any `--break-system-packages` or `--ignore-installed` flags used for Python packages.
       Implement a standard Python virtual environment (via pipx) to handle PyYAML safely.
-  - **Exit Criteria:** `grep -E "--break-system-packages|--ignore-installed" .jules/setup.sh` returns exit code 1.
+  - **Exit Criteria:** No `--break-system-packages` or `--ignore-installed` flags remain in setup scripts.
 
 - [ ] **Task 3.5: Commit and Validate**
       Commit changes as: `build(deps): transition agent tooling to declarative build-time execution`
   - **Exit Criteria:** The GitHub Actions workflow completes successfully without pip dependency conflicts.
 
-**🏁 Phase 3 Exit Criteria:** A freshly instantiated container from the new image digest must be able to run `gemini-cli --version` and `google-adk --version` with an exit code of 0 before any setup scripts are run by the user.
+**🏁 Phase 3 Exit Criteria:** A freshly instantiated container from the new image digest must be able to run `agy --version` and `google-adk --version` with an exit code of 0 before any setup scripts are run by the user.
 
 ## ⭕ Round 4: OCI-Compliant Shared Memory (The dpkg-divert Fallacy)
 
