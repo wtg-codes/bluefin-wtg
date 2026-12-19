@@ -10,7 +10,7 @@
 **Architects:** The Cloud-Native Linux Professor & Jorge Castro
 **Objective:** Restore cryptographic SLSA Level 3 provenance, enforce true immutability, and implement cloud-native cattle-driven developer workflows.
 
-This document outlines the strict, multi-round Pull Request strategy to remediate the bluefin-wtg repository. Execute these rounds sequentially. No task or round is considered complete until its Exit Criteria can be mathematically or programmatically proven. *(Note: this legacy plan predates the retirement of `.jules/` and `gemini-cli` in favor of Antigravity CLI `agy` and `agy-box`.)*
+This document outlines the strict, multi-round Pull Request strategy to remediate the bluefin-wtg repository. Execute these rounds sequentially. No task or round is considered complete until its Exit Criteria can be mathematically or programmatically proven. _(Note: this legacy plan predates the retirement of `.jules/` and `gemini-cli` in favor of Antigravity CLI `agy` and `agy-box`.)_
 
 ## ⭕ Round 1: Securing the Perimeter (The Podman Socket)
 
