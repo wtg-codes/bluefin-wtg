@@ -1,49 +1,147 @@
-# bluefin-wtg 🐟🚀
+# bluefin-wtg
 
-[![bluebuild build badge](https://github.com/wtg-codes/bluefin-wtg/actions/workflows/build.yml/badge.svg)](https://github.com/wtg-codes/bluefin-wtg/actions/workflows/build.yml)
-[![GitHub Pages](https://img.shields.io/badge/Dashboard-GitHub%20Pages-blue)](https://wtg-codes.github.io/bluefin-wtg/)
+Custom [Fedora Silverblue](https://fedoraproject.org/atomic-desktops/silverblue/) `bootc` image built on the [`projectbluefin/finpilot`](https://github.com/projectbluefin/finpilot) template for `wtg-codes`.
 
-Welcome to the future, friends! **bluefin-wtg** is a custom, opinionated, cloud-native developer appliance based on [Project Bluefin-DX](https://projectbluefin.io) + Google dev tools. We treat the desktop like cattle, not pets—featuring a read-only root filesystem, automated updates, and zero host-level pollution.
+The host OS stays clean and upstream-aligned: it layers Bluefin's desktop configuration (`projectbluefin/common`), Homebrew (`ublue-os/brew`), and automatic updates (`uupd`), while development tooling lives inside [`agy-box`](https://github.com/wtg-codes/agy-box) containers via `distrobox` rather than on the host.
 
-> [!TIP]
-> **View the [Live Documentation & Dashboard](https://wtg-codes.github.io/bluefin-wtg/) for build status, latest images, and setup guides.**
+See [docs/OVERHAUL_PLAN.md](docs/OVERHAUL_PLAN.md) for the active `finpilot` overhaul plan, issue disposition, and Desktop-to-Laptop rollout roadmap.
 
-## 📥 Installation
+## Architecture
 
-### Option 1: The "Bluefin Way" (Rebase)
-If you are already running a Fedora Atomic / uBlue installation, just open your terminal and run:
+| Layer | Source | Purpose |
+| --- | --- | --- |
+| Base OS | `quay.io/fedora-ostree-desktops/silverblue:44` (digest-pinned) | Official Fedora Silverblue GNOME atomic desktop |
+| 1. Shared runtime | `ghcr.io/projectbluefin/common` (`/system_files/shared`) | `ujust` entry point, first-boot hooks, `uupd` config, container trust policy |
+| 2. Bluefin UI layer | `ghcr.io/projectbluefin/common` (`/system_files/bluefin`) | GNOME styling, `dconf` defaults, wallpapers, branding, Flatpak overrides/preinstalls, Brewfiles, `ujust` recipes |
+| 3. Homebrew | `ghcr.io/ublue-os/brew` | Homebrew archive, systemd units, shell integration |
+| 4. System overrides | `custom/files/` | Repository-owned payloads mirrored onto `/` (e.g. `/usr/share/bluefin-wtg/distrobox.ini`) |
+| 5. Per-user defaults | `custom/config/`, `custom/brew/`, `custom/ujust/`, `custom/flatpaks/` | `/etc/skel/.config` seeds, Brewfiles, merged `60-custom.just`, Flatpak preinstalls |
+| Default RPMs | `build/20-packages-and-services.sh` | `just`, `gum`, `fzf`, `jq`, `distrobox`, and `uupd` (from `ublue-os/packages` COPR) |
+
+Key design properties:
+
+- **Zero dev tools on the host:** Compilers, runtimes, and agent toolchains run inside `agy-box` (`distrobox`) containers created by `ujust setup-workspace`.
+- **Keyless OIDC signing:** `build-image.yml` signs published images with Sigstore Cosign via GitHub Actions OIDC (`id-token: write` + build attestations), and `promote-main-to-stable.yml` verifies the candidate's Cosign identity regexp before promotion. Signatures are **not verified on the device** because this image leaves `projectbluefin/common`'s `/etc/containers/policy.json` unmodified and ships no `registries.d` entry for this namespace; `00-image-info.sh` accordingly uses the `ostree-unverified-image:docker://` transport until a key-based policy scope is added.
+- **Upstream-owned Bluefin layer:** `common/bluefin` is never forked. Any override lives under `custom/files/`; deleting an override restores the upstream Bluefin default.
+- **Automatic background updates:** `uupd.timer` and `uupd-resume.timer` handle updates on schedule for desktops and on AC power for laptops.
+
+## Target Hardware
+
+### Primary — Framework Desktop (`:stable-testing` test bed)
+
+- **APU / GPU:** AMD Ryzen AI Max+ 395 (Strix Halo) with Radeon 8060S (`gfx1151`)
+- **Memory:** 128 GB LPDDR5X-8000 unified memory
+- **Networking:** Wi-Fi 7, 5GbE Ethernet
+- **I/O & Storage:** 2× USB4, 2× DisplayPort 2.1, HDMI 2.1, 2× M.2 2280 (no internal display)
+- **Channel:** Tracks `ghcr.io/wtg-codes/bluefin-wtg:stable-testing` first and builds/tests local ISOs.
+
+**BIOS UMA setting (important):** Set **UMA frame buffer size to 1 GB** in BIOS — do **not** maximize UMA. On Strix Halo (`gfx1151`), maximizing UMA reserves static VRAM that reduces flexible system memory. Setting UMA to 1 GB and running `ujust strix-halo-tune` lets dynamic GTT scale to the full 128 GB (`131072M`) for local inference and GPU workloads while keeping memory available to Linux.
+
+> **Power trade-off:** `ujust strix-halo-tune` sets `amdgpu.runpm=0` to keep the GPU awake for consistent local compute behavior. This increases idle power draw and is intended only for the mains-powered Framework Desktop — never for battery-powered laptops.
+
+### Secondary — Framework Laptop 13 (`:stable` client)
+
+- **Role:** Secondary daily client that switches only after `:stable` has been proven on the Framework Desktop.
+- **Channel:** Tracks `ghcr.io/wtg-codes/bluefin-wtg:stable`.
+- **Tuning:** Does **not** run `ujust strix-halo-tune`. Keep per-machine Strix Halo kernel arguments out of the shared image so laptop power management and defaults stay unaffected.
+
+## Switching and Rollback
+
+### Switch to the testing stream (Framework Desktop)
 
 ```bash
-rpm-ostree rebase ostree-unverified-registry:ghcr.io/wtg-codes/bluefin-wtg:latest
+sudo bootc switch ghcr.io/wtg-codes/bluefin-wtg:stable-testing
+sudo systemctl reboot
 ```
-Then reboot!
 
-### Option 2: Clean Install (Bare Metal)
-Head over to the [Releases](../../releases) page and download the latest `.iso` file. Flash it to a USB drive using BalenaEtcher or Fedora Media Writer.
-
-## 🚀 The Cloud-Native Laboratory
-bluefin-wtg is built for **Cloud-Native Computing students** and **Multi-Agent Systems orchestration**.
-
-- **Immutable Host:** The host OS exists only to run containers and hardware drivers. No host-level SDKs!
-- **Declarative Workspace:** All student development happens inside a high-performance Distrobox (`wtg-workspace`) baked with `kubectl`, `helm`, `k9s`, `kind`, and Google dev tools.
-- **AI Quarantine:** Isolated AI agent execution with direct hardware passthrough (ROCm) for GPU/NPU workloads.
-- **Zero-Trust CI/CD:** Every image is cryptographically signed and every ISO is verified before publication.
-
-## 🛠️ Student Quick Start
-Once you have booted into bluefin-wtg, bootstrap your workspace:
+### Switch to the stable stream (Framework Laptop 13 or post-promotion Desktop)
 
 ```bash
-ujust setup-workspace
-ujust start-cluster
+sudo bootc switch ghcr.io/wtg-codes/bluefin-wtg:stable
+sudo systemctl reboot
 ```
 
-## 📖 Technical Reference
-- 🛠️ **[Architecture (ADRs)](https://wtg-codes.github.io/bluefin-wtg/docs/architecture)**
-- 🛡️ **[Security Model](https://wtg-codes.github.io/bluefin-wtg/docs/security)**
-- 📖 **[Operations Runbook](https://wtg-codes.github.io/bluefin-wtg/docs/ops)**
+### Check status or roll back
 
-## 🤝 Upstream First
-This project stands on the shoulders of giants. If you find a bug in the desktop environment, please report it to [Fedora](https://fedoraproject.org/) or [GNOME](https://gnome.org/).
+```bash
+sudo bootc status
+sudo bootc rollback
+sudo systemctl reboot
+```
 
----
-Built with ❤️ using [BlueBuild](https://blue-build.org).
+## Custom `ujust` Recipes
+
+Custom recipes in `custom/ujust/` are merged into `/usr/share/ublue-os/just/60-custom.just` at build time.
+
+| Recipe | Scope | Description |
+| --- | --- | --- |
+| `ujust setup-workspace` | All hosts | Assembles the `agy-box` container (`ghcr.io/wtg-codes/agy-box:latest`) from `/usr/share/bluefin-wtg/distrobox.ini`. |
+| `ujust strix-halo-tune` | Framework Desktop only | Idempotently applies Strix Halo kernel arguments (`iommu=pt`, `pcie_aspm.policy=performance`, `amdgpu.runpm=0`, `ttm.pages_limit=33554432`, `ttm.page_pool_size=33554432`, `transparent_hugepage=always`, `numa_balancing=disable`) via `rpm-ostree kargs --append-if-missing`, writes `/etc/sysctl.d/90-strix-halo.conf` (`vm.compaction_proactiveness = 20`, `vm.compact_unevictable_allowed = 1`), and reloads `sysctl`. Notes the `amdgpu.runpm=0` power cost and BIOS UMA = 1 GB requirement. |
+| `ujust strix-halo-status` | Framework Desktop only | Displays `/proc/cmdline`, `dmesg` GTT memory sizing (`GTT memory ready`), and the active `vm.compaction_proactiveness` / `vm.compact_unevictable_allowed` sysctl values. |
+| `ujust strix-halo-reset` | Framework Desktop only | Removes the Strix Halo kernel arguments with `rpm-ostree kargs --delete-if-present`, removes `/etc/sysctl.d/90-strix-halo.conf`, and reloads `sysctl`. |
+
+After running `ujust strix-halo-tune` and rebooting on the Framework Desktop, verify GTT sizing:
+
+```bash
+ujust strix-halo-status
+```
+
+Expect `dmesg | grep "GTT memory ready"` to report `131072M`.
+
+## Local ISO Builds
+
+ISOs are built locally with `bootc-image-builder` (`Justfile` recipes). No ISO CI workflow is maintained in this repository.
+
+### Build an installer ISO
+
+Testing channel:
+
+```bash
+just build-iso ghcr.io/wtg-codes/bluefin-wtg stable-testing
+```
+
+Stable channel (after promotion):
+
+```bash
+just build-iso ghcr.io/wtg-codes/bluefin-wtg stable
+```
+
+The generated ISO is written to `output/bootiso/install.iso`.
+
+> **Kickstart safety:** `iso/iso.toml` keeps an explicit interactive kickstart table. Do not remove it — without a kickstart table, `bootc-image-builder` injects `clearpart --all` and wipes the first disk without asking.
+
+### Smoke test in QEMU
+
+```bash
+just run-vm-iso ghcr.io/wtg-codes/bluefin-wtg stable-testing
+```
+
+`just run-vm-iso` boots `output/bootiso/install.iso` against a scratch disk (`output/iso/target.qcow2`). Disk images can also be built and tested with `just build-qcow2` and `just run-vm-qcow2`.
+
+### Write to a USB drive
+
+Verify the target block device path (e.g. `lsblk`) before running `dd`:
+
+```bash
+sudo dd if=output/bootiso/install.iso of=/dev/sdX bs=4M status=progress oflag=sync
+```
+
+## Release Promotion
+
+This repository uses the two-branch `finpilot` promotion model:
+
+1. **`main` → `:stable-testing` (and `:testing`):** Every push to `main` triggers `.github/workflows/build-image.yml`, which builds, signs (keyless OIDC Cosign), and pushes `ghcr.io/wtg-codes/bluefin-wtg:stable-testing` and `:testing`.
+2. **Promotion PR (`main` → `stable`):** `.github/workflows/promote-main-to-stable.yml` opens a squash promotion PR weekly on **Tuesdays at 04:00 UTC** (or via manual `workflow_dispatch`). While a promotion PR is open, subsequent green `main` builds refresh it automatically.
+3. **Human merge → `:stable`:** Merge the promotion PR manually in the GitHub UI (manual merges are required so GitHub triggers downstream workflows). `.github/workflows/execute-release.yml` verifies the release gate and promotes the exact signed candidate digest to `:stable` — it does **not** rebuild the image.
+
+## Local Development Checks
+
+```bash
+just check
+shellcheck build/*.sh
+just validate-brewfiles
+just validate-flatpaks
+just test-unit
+```
+
+`just test-unit` runs both `tests/contract` (identity, `image-info.json`, and contract invariants) and `tests/template` (overlay ordering, package installation, and `Justfile` behavior). `bats` is required to run the test suite locally.
