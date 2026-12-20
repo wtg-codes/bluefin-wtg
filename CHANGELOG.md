@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Enabled `build/40-gnome-extensions.sh` in `Containerfile` with pinned, SHA-256-verified GNOME 50 extensions (`caffeine@patapon.info`, `blur-my-shell@aunetx`, `dash-to-dock@micxgx.gmail.com`, `appindicatorsupport@rgcjonas.gmail.com`, `gsconnect@andyholmes.github.io`, `logomenu@aryan_k`, plus `projectbluefin/bluefin-bling` `power-status-color` and `syncthing-toggle`).
 - Added personal Flathub preinstalls (`org.gnome.Loupe`, `com.visualstudio.code`, `com.google.Chrome`, `com.slack.Slack`, `com.discordapp.Discord`, `de.haeckerfelix.Shortwave`) to `custom/flatpaks/default.preinstall`.
 - Added manual `Build Installer ISO` GitHub Actions workflow (`.github/workflows/build-iso.yml`, `workflow_dispatch`, uploads `bluefin-wtg-<tag>-install-iso` artifact retained for 7 days).
+- Added Titanoboa Live GNOME Desktop ISO builder (`iso/live/Containerfile`, `iso/live/build-live.sh`, `iso/live/iso.yaml`) and manual `Build Live ISO` GitHub Actions workflow (`.github/workflows/build-live-iso.yml`, `workflow_dispatch`, uploads `bluefin-wtg-<tag>-live-iso` artifact containing `bluefin-wtg-<tag>-live.iso` and `.sha256`, retained for 7 days).
 
 ### Removed
 

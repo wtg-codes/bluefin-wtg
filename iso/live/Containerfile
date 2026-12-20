@@ -1,0 +1,6 @@
+ARG IMAGE_REF=ghcr.io/wtg-codes/bluefin-wtg:stable-testing
+FROM ${IMAGE_REF}
+ARG IMAGE_REF=ghcr.io/wtg-codes/bluefin-wtg:stable-testing
+COPY build-live.sh iso.yaml /src/
+RUN --mount=type=cache,target=/var/tmp/libdnf5,id=libdnf5 \
+    IMAGE_REF="${IMAGE_REF}" /src/build-live.sh && rm -rf /src
