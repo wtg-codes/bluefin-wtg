@@ -31,3 +31,4 @@ Tracking checklist for the `bluefin-wtg` overhaul on `projectbluefin/finpilot`. 
 - [x] Add on-demand `Build Installer ISO` workflow (`.github/workflows/build-iso.yml`, `workflow_dispatch`)
 - [x] Add Titanoboa Live GNOME Desktop ISO builder (`iso/live/`) and on-demand `Build Live ISO` workflow (`.github/workflows/build-live-iso.yml`, `workflow_dispatch`)
 - [ ] Audit remaining inherited `common/bluefin` Brewfiles before adding extras under `custom/`
+- [x] Add terminal Live USB welcome banner (`bluefin-wtg-live-welcome`, suppresses `fedora-welcome`) and `ujust install-os` (`custom/ujust/install-os.just`, `#215` — in Draft PR)

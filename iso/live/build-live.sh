@@ -72,3 +72,67 @@ systemd-firstboot --timezone UTC
 
 install -d -m 0755 /usr/lib/bootc-image-builder
 cp -v /src/iso.yaml /usr/lib/bootc-image-builder/iso.yaml
+
+cat >/usr/local/bin/bluefin-wtg-live-welcome <<'EOF'
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+root_avail="$(df -h --output=avail / | awk 'NR==2 { print $1 }')"
+persist_src="$(findmnt -n -o SOURCE /run/initramfs/overlayfs 2>/dev/null || true)"
+persist_label=""
+if [[ -n "${persist_src}" ]]; then
+	persist_label="$(blkid -s LABEL -o value "${persist_src}" 2>/dev/null || true)"
+fi
+
+if [[ "${persist_label}" == "LIVE_PERSIST" ]]; then
+	persist_status="ACTIVE (${persist_src}, label LIVE_PERSIST)"
+elif [[ -e /dev/disk/by-label/LIVE_PERSIST ]]; then
+	persist_status="INACTIVE (LIVE_PERSIST present, booted RAM-only)"
+else
+	persist_status="RAM-only fallback (no LIVE_PERSIST partition detected)"
+fi
+
+if command -v clear >/dev/null 2>&1 && [[ -t 1 ]]; then
+	clear
+fi
+
+cat <<BANNER
+================================================================
+  bluefin-wtg Live USB
+================================================================
+  Persistence : ${persist_status}
+  Free on /   : ${root_avail:-unknown}
+
+  Quick commands:
+    ujust hardware-check     Wi-Fi / BT / Audio / GPU / NPU / Camera / Sleep
+    ujust setup-workspace    Install agy-box-manager and start an isolated lab
+    ujust install-os         Launch liveinst clean installer when ready
+    ujust strix-halo-status  Check Strix Halo GTT memory on Framework Desktop
+================================================================
+BANNER
+
+exec "${SHELL:-/bin/bash}"
+EOF
+chmod 0755 /usr/local/bin/bluefin-wtg-live-welcome
+
+install -d -m 0755 /etc/skel/.config/autostart
+if [[ -f /etc/xdg/autostart/fedora-welcome.desktop ]]; then
+	cat >/etc/skel/.config/autostart/fedora-welcome.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Welcome to Fedora
+Hidden=true
+EOF
+fi
+
+cat >/etc/skel/.config/autostart/bluefin-wtg-live-welcome.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=bluefin-wtg Live Welcome
+Comment=Open the bluefin-wtg Live USB status banner and quick commands
+Exec=/usr/local/bin/bluefin-wtg-live-welcome
+Icon=utilities-terminal
+Terminal=true
+X-GNOME-Autostart-enabled=true
+EOF
