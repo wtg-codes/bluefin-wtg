@@ -21,7 +21,7 @@ See [docs/OVERHAUL_PLAN.md](docs/OVERHAUL_PLAN.md) for the active `finpilot` ove
 Key design properties:
 
 - **Zero dev tools on the host:** Compilers, runtimes, and agent toolchains run inside `agy-box` (`distrobox`) containers created by `ujust setup-workspace`.
-- **Keyless OIDC signing:** `build-image.yml` signs published images with Sigstore Cosign via GitHub Actions OIDC (`id-token: write` + build attestations), and `promote-main-to-stable.yml` verifies the candidate's Cosign identity regexp before promotion. Because `projectbluefin/common`'s `/etc/containers/policy.json` is kept unmodified, `00-image-info.sh` leaves local host transport verification unverified until a key-based policy scope is added.
+- **Keyless OIDC signing:** `build-image.yml` signs published images with Sigstore Cosign via GitHub Actions OIDC (`id-token: write` + build attestations), and `promote-main-to-stable.yml` verifies the candidate's Cosign identity regexp before promotion. Signatures are **not verified on the device** because this image leaves `projectbluefin/common`'s `/etc/containers/policy.json` unmodified and ships no `registries.d` entry for this namespace; `00-image-info.sh` accordingly uses the `ostree-unverified-image:docker://` transport until a key-based policy scope is added.
 - **Upstream-owned Bluefin layer:** `common/bluefin` is never forked. Any override lives under `custom/files/`; deleting an override restores the upstream Bluefin default.
 - **Automatic background updates:** `uupd.timer` and `uupd-resume.timer` handle updates on schedule for desktops and on AC power for laptops.
 
