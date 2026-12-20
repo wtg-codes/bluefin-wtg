@@ -22,8 +22,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added `docs/OVERHAUL_PLAN.md`, `SECURITY.md`, `TODO.md`, and `CHANGELOG.md`.
 - Enabled `build/40-gnome-extensions.sh` in `Containerfile` with pinned, SHA-256-verified GNOME 50 extensions (`caffeine@patapon.info`, `blur-my-shell@aunetx`, `dash-to-dock@micxgx.gmail.com`, `appindicatorsupport@rgcjonas.gmail.com`, `gsconnect@andyholmes.github.io`, `logomenu@aryan_k`, plus `projectbluefin/bluefin-bling` `power-status-color` and `syncthing-toggle`).
 - Added personal Flathub preinstalls (`org.gnome.Loupe`, `com.visualstudio.code`, `com.google.Chrome`, `com.slack.Slack`, `com.discordapp.Discord`, `de.haeckerfelix.Shortwave`) to `custom/flatpaks/default.preinstall`.
-- Added manual `Build Installer ISO` GitHub Actions workflow (`.github/workflows/build-iso.yml`, `workflow_dispatch`, uploads `bluefin-wtg-<tag>-install-iso` artifact retained for 7 days).
-- Added Titanoboa Live GNOME Desktop ISO builder (`iso/live/Containerfile`, `iso/live/build-live.sh`, `iso/live/iso.yaml`) and manual `Build Live ISO` GitHub Actions workflow (`.github/workflows/build-live-iso.yml`, `workflow_dispatch`, uploads `bluefin-wtg-<tag>-live-iso` artifact containing `bluefin-wtg-<tag>-live.iso` and `.sha256`, retained for 7 days).
+- Added manual `Build Installer ISO` GitHub Actions workflow (`.github/workflows/build-iso.yml`, `workflow_dispatch`, uploads `bluefin-wtg-<tag>-install-iso` artifact retained for 90 days).
+- Added automatic triggers to `.github/workflows/build-live-iso.yml` (`workflow_run` on successful `Execute Release` and `release: published`) so `bluefin-wtg-stable-live.iso` builds automatically on `:stable` promotion or release while keeping manual `workflow_dispatch` for any tag.
+- Documented GitHub Rulesets protecting `main` and `stable` (deletion, non-fast-forward, PR required) and requiring PR CI checks on `main`.
+- Added Titanoboa Live GNOME Desktop ISO builder (`iso/live/Containerfile`, `iso/live/build-live.sh`, `iso/live/iso.yaml`) and manual `Build Live ISO` GitHub Actions workflow (`.github/workflows/build-live-iso.yml`, `workflow_dispatch`, uploads `bluefin-wtg-<tag>-live-iso` artifact containing `bluefin-wtg-<tag>-live.iso` and `.sha256`, retained for 90 days).
+- Overhauled `README.md` with live status badges, top-level ISO download links (noting GitHub's 2 GB Release asset cap and 90-day artifact retention), Mermaid architecture and release-pipeline diagrams, side-by-side hardware table, and collapsible extension/Flatpak lists.
 
 ### Removed
 
