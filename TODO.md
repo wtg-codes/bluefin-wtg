@@ -1,21 +1,31 @@
-# TODO — bluefin-wtg
+# TODO
 
-> **Last updated:** 2026-11-20 · Branch: `fix/wave1-iso-cosign-and-keepalive`
+Tracking checklist for the `bluefin-wtg` overhaul on `projectbluefin/finpilot`. See [docs/OVERHAUL_PLAN.md](docs/OVERHAUL_PLAN.md) for full details and issue disposition.
 
-## Wave 1.4 — OS Build, ISO Zero-Trust Gate & Keepalive
+## Phase 1 — Reset PR (`reset/finpilot-overhaul`)
 
-### Completed in `fix/wave1-iso-cosign-and-keepalive`
-- [x] **Re-enable `disabled_inactivity` scheduled workflows:** Re-enabled `bluebuild`, `Build Weekly Standard ISO`, and `Build Monthly Live ISO` on `wtg-codes/bluefin-wtg`.
-- [x] **Fix `bluebuild` Fedora 45 / GNOME Mutter schema failure:** Removed obsolete `experimental-features=['scale-monitor-framebuffer']` under `[org.gnome.mutter]` in `files/gschema-overrides/zz1-org.gnome.mutter.gschema.override` (`org.gnome.mutter` removed the `experimental-features` key upstream after fractional scaling graduated).
-- [x] **Fix Cosign v3 signature verification gate in ISO workflows:** Updated `Verify Image Signature (Zero Trust Gate)` in `.github/workflows/build-weekly-iso.yml` and `.github/workflows/build-live-iso.yml` to pass `--insecure-ignore-tlog=true` (with `--new-bundle-format=false` fallback for legacy Cosign v2 OCI `.sig` artifacts from `blue-build/github-action@v1`) while strictly enforcing `cosign.pub` key verification.
-- [x] **Replace hardcoded Fedora `version: 41` in ISO workflows:** Added dynamic Fedora major version detection from the built image's `ostree.linux` / `org.opencontainers.image.version` OCI labels via `skopeo inspect` (with safe fallback to `45`).
-- [x] **Add 45-day scheduled workflow keepalive (`.github/workflows/keepalive.yml`):** Added least-privilege scheduled keepalive (`contents: read`, job-scoped `actions: write`) to refresh workflow enablement before GitHub's 60-day `disabled_inactivity` freeze.
-- [x] **Pin GitHub Actions to 40-char commit SHAs & enforce least-privilege `permissions:`:** Pinned all workflow `uses:` references across `.github/workflows/*.yml` to full 40-char commit SHAs and set `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true`.
-- [x] **Migrate declarative Distrobox workspace from retired `agv-container` to `agy-box` (`#177`):** Updated `files/usr/share/bluefin-wtg/distrobox.ini` (`[agy-box]`, `image=ghcr.io/wtg-codes/agy-box:latest`, `init=false`, `root=false`), `files/usr/share/ublue-os/just/60-bluefin-wtg.just` (`ujust setup-workspace`), and `tests/os_validation.bats` (replacing obsolete Containerfile stubs with active `agy-box`, `cosign.pub`, `keepalive.yml`, and 40-char SHA workflow-pin assertions).
-- [x] **OSS compliance documentation:** Added root `TODO.md`, `CHANGELOG.md`, and private vulnerability reporting guidance in `SECURITY.md` (preserving existing Apache-2.0 `LICENSE`).
+- [x] Reset repository in place onto `projectbluefin/finpilot` (`#196`, `#197`)
+- [x] Align image identity to `bluefin-wtg` / `wtg-codes` across `Containerfile`, `Justfile`, workflows, tests, and agent skills
+- [x] Enable upstream `projectbluefin/common` `bluefin/` UI layer in `build/10-overlay.sh`
+- [x] Install `distrobox` in `build/20-packages-and-services.sh`
+- [x] Add `custom/files/usr/share/bluefin-wtg/distrobox.ini` and `custom/ujust/setup-workspace.just`
+- [x] Add opt-in Framework Desktop recipes in `custom/ujust/strix-halo.just` (`#191`)
+- [x] Rewrite `README.md` for Framework Desktop + Framework Laptop 13 (`#192`) and add `docs/OVERHAUL_PLAN.md`
+- [ ] Review and merge Draft PR from `reset/finpilot-overhaul` to `main`
 
-### Pending Hardware Check (Before Image-Name Alignment)
-- [ ] **Confirm canonical OCI image name (`wtgos` vs `bluefin-wtg`) on Framework Laptop 13:** Run `rpm-ostree status` on the physical Framework 13 laptop to confirm whether it is booted against `ghcr.io/wtg-codes/wtgos:latest` (currently built by `recipes/recipe.yml`, `build.yml`, and both ISO workflows) or `ghcr.io/wtg-codes/bluefin-wtg:latest` (currently referenced in `README.md` and `website/`). Once confirmed, align `recipes/recipe.yml`, `README.md`, `website/`, and `.github/workflows/*.yml` in a dedicated follow-up PR.
+## Phase 2 — Hardware Rollout
 
-## Appliance Architecture Backlog
-- See [`website/docs/todo.md`](website/docs/todo.md) for the multi-round Distrobox / TDI appliance roadmap.
+- [ ] Confirm first `main` build publishes signed `ghcr.io/wtg-codes/bluefin-wtg:stable-testing`
+- [ ] Framework Desktop: set BIOS UMA to **1 GB**, switch to `:stable-testing`, validate Bluefin UI, `ujust setup-workspace`, and `uupd`
+- [ ] Framework Desktop: run `ujust strix-halo-tune`, reboot, confirm `ujust strix-halo-status` reports `131072M` GTT memory ready (`#191`)
+- [ ] Framework Desktop: build and smoke-test local installer ISO (`just build-iso ghcr.io/wtg-codes/bluefin-wtg stable-testing`, `just run-vm-iso`)
+- [ ] Promote tested digest to `:stable` via `promote-main-to-stable.yml` and manual PR merge
+- [ ] Framework Laptop 13: switch to `ghcr.io/wtg-codes/bluefin-wtg:stable` (do **not** run `ujust strix-halo-tune`)
+
+## Post-Merge Housekeeping & Backlog
+
+- [ ] Close superseded issues (`#176`, `#185`–`#190`, `#193`, `#194`)
+- [ ] Delete obsolete pre-reset branches, disable legacy GitHub Pages, and remove legacy GHCR packages and unused signing secrets
+- [ ] Port Bluefin GNOME Shell extensions build script and pinned submodules
+- [ ] Audit inherited `common/bluefin` Flatpak preinstalls and Brewfiles before adding extras under `custom/`
+- [ ] Evaluate an optional `workflow_dispatch` CI workflow for `just build-iso` on `ubuntu-24.04`

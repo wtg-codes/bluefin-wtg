@@ -1,9 +1,0 @@
-# Fractional scaling graduated out of org.gnome.mutter experimental-features
-# in GNOME 49+/Fedora 45+ (upstream mutter removed the experimental-features key).
-[org.gnome.desktop.interface]
-scaling-factor=uint32 1
-text-scaling-factor=1.5
-
-# This is a system-wide default. Individual users can still override this.
-# Note: 150% fractional scaling in Wayland often corresponds to 1.5 in the monitor configuration.
-# The gsettings override is a starting point for the session.

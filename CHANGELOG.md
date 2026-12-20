@@ -1,19 +1,26 @@
 # Changelog
 
 All notable changes to `bluefin-wtg` are documented in this file.
-Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Fixed
-- **`bluebuild` Fedora 45 / GNOME Mutter Schema Override (`files/gschema-overrides/zz1-org.gnome.mutter.gschema.override`):** Removed obsolete `[org.gnome.mutter]` `experimental-features=['scale-monitor-framebuffer']` override that broke `glib-compile-schemas --strict` after upstream GNOME Mutter graduated fractional scaling and removed the `experimental-features` key.
-- **Cosign v3 Zero-Trust Gate (`.github/workflows/build-weekly-iso.yml`, `.github/workflows/build-live-iso.yml`):** Added `--insecure-ignore-tlog=true` (and `--new-bundle-format=false` fallback for legacy OCI `.sig` artifacts emitted by `blue-build/github-action@v1`) so Cosign v3 verifies `cosign.pub` image signatures cleanly.
-- **Dynamic Fedora Major Version Detection (`.github/workflows/build-weekly-iso.yml`, `.github/workflows/build-live-iso.yml`):** Replaced hardcoded `version: 41` with `skopeo inspect` extraction from the built image's `ostree.linux` / `org.opencontainers.image.version` labels (with safe fallback to `45`) for `jasonn3/build-container-installer`.
-- **Declarative Distrobox Workspace Migration (`files/usr/share/bluefin-wtg/distrobox.ini`, `files/usr/share/ublue-os/just/60-bluefin-wtg.just`, `tests/os_validation.bats`):** Migrated `ujust setup-workspace` and `distrobox.ini` from retired `ghcr.io/wtg-codes/agv-container:latest` to multi-arch `ghcr.io/wtg-codes/agy-box:latest` (`[agy-box]`, `init=false`, `root=false`, `pull=true`, `replace=true`), and replaced obsolete Containerfile test stubs in `tests/os_validation.bats` with active `agy-box`, `cosign.pub`, `keepalive.yml`, and 40-char SHA workflow-pin assertions.
+### Changed
+
+- Reset repository in place onto [`projectbluefin/finpilot`](https://github.com/projectbluefin/finpilot) (`#196`, `#197`) using Fedora Silverblue 44, `projectbluefin/common`, `ublue-os/brew`, and `uupd`.
+- Standardized image and repository identity on `bluefin-wtg` / `wtg-codes` across `Containerfile`, `Justfile`, GitHub Actions workflows, tests, and documentation.
+- Enabled the upstream `projectbluefin/common` `bluefin/` product layer in `build/10-overlay.sh` (`common/shared` -> `common/bluefin` -> `ublue-os/brew` -> `custom/files` -> `custom/config`).
+- Rewrote `README.md` to target the **Framework Desktop** (Ryzen AI Max+ 395 / Strix Halo, Radeon 8060S `gfx1151`, 128 GB LPDDR5X-8000, Wi-Fi 7, 5GbE, BIOS **UMA = 1 GB**) as primary `:stable-testing` test bed and the **Framework Laptop 13** as secondary `:stable` client (`#192`).
+- Replaced legacy CI ISO workflows with local `bootc-image-builder` recipes (`just build-iso`, `just run-vm-iso`).
 
 ### Added
-- **45-Day Scheduled Workflow Keepalive (`.github/workflows/keepalive.yml`):** Added scheduled keepalive workflow using least-privilege permissions (`contents: read`, job-level `actions: write`) to prevent GitHub's 60-day `disabled_inactivity` freeze on daily OS and weekly/monthly ISO builds.
-- **Compliance & Vulnerability Reporting (`TODO.md`, `CHANGELOG.md`, `SECURITY.md`):** Added root `TODO.md` (tracking the pending Framework laptop `rpm-ostree status` check for `wtgos` vs `bluefin-wtg` image naming), `CHANGELOG.md`, and private vulnerability reporting instructions in `SECURITY.md` while preserving the Apache-2.0 `LICENSE`.
 
-### Security
-- **GitHub Actions Hardening (`.github/workflows/*.yml`):** Pinned all third-party GitHub Actions to full 40-char commit SHAs, added top-level least-privilege `permissions: { contents: read }`, and enabled `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true`.
+- Installed `distrobox` in `build/20-packages-and-services.sh` so development toolchains live in containers instead of on the host.
+- Added `custom/files/usr/share/bluefin-wtg/distrobox.ini` and `ujust setup-workspace` (`custom/ujust/setup-workspace.just`) to provision `agy-box`.
+- Added opt-in Framework Desktop tuning recipes in `custom/ujust/strix-halo.just` (`strix-halo-tune`, `strix-halo-status`, `strix-halo-reset`) for `#191`.
+- Added `docs/OVERHAUL_PLAN.md`, `SECURITY.md`, `TODO.md`, and `CHANGELOG.md`.
+
+### Removed
+
+- Removed `artifacthub-repo.yml` and legacy pre-reset build, website, and ISO workflow files superseded by the `finpilot` template.
