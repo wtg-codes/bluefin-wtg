@@ -16,24 +16,26 @@ Boot a full `bluefin-wtg` GNOME live session on any x86_64 PC with **Install to 
 
 1. Open the [**Build Live ISO** workflow](https://github.com/wtg-codes/bluefin-wtg/actions/workflows/build-live-iso.yml) and pick the latest green run.
 2. Scroll to **Artifacts**.
-3. Download **`bluefin-wtg-<tag>-live-iso`** (90-day retention, contains `bluefin-wtg-<tag>-live.iso` and its `.sha256` checksum).
+3. Download **`bluefin-wtg-<tag>-live-usb`** (90-day retention, stored with `compression-level: 0`).
+4. Extract the downloaded `.zip` archive to get `bluefin-wtg-<tag>-live.iso` and its `.sha256` checksum.
 
 > [!NOTE]
-> GitHub caps Release assets at 2 GB, so the ~3.5 GB Live ISO lives in GitHub Actions Artifacts instead. The workflow runs manually for any tag (`workflow_dispatch`, defaults to `stable-testing`) and automatically builds `bluefin-wtg-stable-live.iso` whenever `:stable` is promoted or a GitHub Release is published.
+> GitHub caps Release assets at 2 GB, so the ~3.5 GB Live ISO lives in GitHub Actions Artifacts instead. GitHub Actions wraps every uploaded artifact in a `.zip`, so extract the `.zip` before opening the `.iso` in Impression or Fedora Media Writer. `compression-level: 0` skips redundant zip compression because the squashfs payload is already zstd-compressed. The workflow runs manually for any tag (`workflow_dispatch`, defaults to `stable-testing`) and automatically builds `bluefin-wtg-stable-live.iso` whenever `:stable` is promoted or a GitHub Release is published.
 
-Verify the checksum and write the ISO to a USB drive:
+Verify the checksum and write the extracted ISO to a USB drive:
 
 ```bash
+unzip bluefin-wtg-stable-testing-live-usb.zip
 sha256sum -c bluefin-wtg-stable-testing-live.iso.sha256
-# Option 1: copy the .iso onto a Ventoy USB drive
-# Option 2: open the .iso in Fedora Media Writer
+# Option 1: open the extracted .iso in Impression or Fedora Media Writer
+# Option 2: copy the extracted .iso onto a Ventoy USB drive
 # Option 3: write directly with dd (check the target device path with lsblk first)
 sudo dd if=bluefin-wtg-stable-testing-live.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
 ### Lightweight Anaconda Installer ISO
 
-If you only need a small installer image without a live GNOME desktop session, open the [**Build Installer ISO** workflow](https://github.com/wtg-codes/bluefin-wtg/actions/workflows/build-iso.yml) and download **`bluefin-wtg-<tag>-install-iso`** (90-day retention, contains `install.iso`). You can also boot an official Fedora Silverblue 44 or Bluefin Live ISO, install it, and switch with `bootc` below.
+If you only need a small installer image without a live GNOME desktop session, open the [**Build Installer ISO** workflow](https://github.com/wtg-codes/bluefin-wtg/actions/workflows/build-iso.yml), download **`bluefin-wtg-<tag>-installer-usb`** (90-day retention, `compression-level: 0`), and extract the `.zip` to get `install.iso`. You can also boot an official Fedora Silverblue 44 or Bluefin Live ISO, install it, and switch with `bootc` below.
 
 ### Switch an Existing `bootc` System
 

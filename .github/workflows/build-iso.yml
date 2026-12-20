@@ -65,7 +65,8 @@ jobs:
       - name: Upload installer ISO artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: bluefin-wtg-${{ inputs.tag }}-install-iso
+          name: bluefin-wtg-${{ inputs.tag }}-installer-usb
           path: output/bootiso/install.iso
           if-no-files-found: error
           retention-days: 90
+          compression-level: 0
