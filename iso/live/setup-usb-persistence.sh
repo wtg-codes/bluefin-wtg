@@ -106,8 +106,22 @@ fi
 
 mkfs.ext4 -L LIVE_PERSIST "${new_part}"
 
+tmpmnt="$(mktemp -d)"
+cleanup() {
+	if mountpoint -q "${tmpmnt}"; then
+		umount "${tmpmnt}" || true
+	fi
+	rmdir "${tmpmnt}" || true
+}
+trap cleanup EXIT
+
+mount "${new_part}" "${tmpmnt}"
+mkdir -p "${tmpmnt}/LiveOS/overlayfs" "${tmpmnt}/LiveOS/ovlwork"
+sync
+umount "${tmpmnt}"
+
 echo ""
-echo "Created ext4 LIVE_PERSIST partition on ${new_part}."
+echo "Created ext4 LIVE_PERSIST partition on ${new_part} with /LiveOS/overlayfs and /LiveOS/ovlwork."
 echo "Next steps:"
 echo "  1. Boot from this USB stick."
 echo "  2. Select 'Bluefin-WTG Live (Persistent USB)' in GRUB."
