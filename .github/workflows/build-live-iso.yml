@@ -8,6 +8,11 @@ on:
         required: false
         default: "stable-testing"
         type: string
+  workflow_run:
+    workflows: ["Execute Release"]
+    types: [completed]
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -15,9 +20,25 @@ permissions:
 jobs:
   build-live-iso:
     name: Build Live ISO
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
+      - name: Resolve image tag
+        id: vars
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" && -n "${INPUT_TAG}" ]]; then
+            tag="${INPUT_TAG}"
+          else
+            tag="stable"
+          fi
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+          echo "Building Live ISO for tag: ${tag}"
+
       - name: Free runner disk space
         run: |
           set -euo pipefail
@@ -29,7 +50,7 @@ jobs:
 
       - name: Build live container image
         env:
-          IMAGE_TAG: ${{ inputs.tag }}
+          IMAGE_TAG: ${{ steps.vars.outputs.tag }}
         run: |
           set -euo pipefail
           sudo podman build \
@@ -41,19 +62,30 @@ jobs:
             -f iso/live/Containerfile \
             iso/live
 
+      - name: Prepare ISO output path for Titanoboa
+        env:
+          IMAGE_TAG: ${{ steps.vars.outputs.tag }}
+        run: |
+          set -euo pipefail
+          # Titanoboa calls `realpath --relative-base` without -m on iso-dest,
+          # so both output/ and the target file path must exist beforehand.
+          mkdir -p "${GITHUB_WORKSPACE}/output"
+          touch "${GITHUB_WORKSPACE}/output/bluefin-wtg-${IMAGE_TAG}-live.iso"
+
       - name: Build Live Desktop ISO with Titanoboa
         uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
         with:
-          image-ref: localhost/bluefin-wtg-live:${{ inputs.tag }}
-          iso-dest: ${{ github.workspace }}/output/bluefin-wtg-${{ inputs.tag }}-live.iso
+          image-ref: localhost/bluefin-wtg-live:${{ steps.vars.outputs.tag }}
+          iso-dest: ${{ github.workspace }}/output/bluefin-wtg-${{ steps.vars.outputs.tag }}-live.iso
 
       - name: Generate SHA-256 checksum
         env:
-          IMAGE_TAG: ${{ inputs.tag }}
+          IMAGE_TAG: ${{ steps.vars.outputs.tag }}
         run: |
           set -euo pipefail
           (
             cd output
+            test -s "bluefin-wtg-${IMAGE_TAG}-live.iso"
             sha256sum "bluefin-wtg-${IMAGE_TAG}-live.iso" > "bluefin-wtg-${IMAGE_TAG}-live.iso.sha256"
             ls -lh
           )
@@ -61,7 +93,7 @@ jobs:
       - name: Upload Live Desktop ISO artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: bluefin-wtg-${{ inputs.tag }}-live-iso
+          name: bluefin-wtg-${{ steps.vars.outputs.tag }}-live-iso
           path: output/
           if-no-files-found: error
           retention-days: 7
