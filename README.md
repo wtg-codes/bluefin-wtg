@@ -128,6 +128,7 @@ Custom recipes in `custom/ujust/` are merged into `/usr/share/ublue-os/just/60-c
 | `ujust strix-halo-tune` | Framework Desktop only | Idempotently adds Strix Halo kernel arguments (`iommu=pt`, `pcie_aspm.policy=performance`, `amdgpu.runpm=0`, `ttm.pages_limit=33554432`, `ttm.page_pool_size=33554432`, `transparent_hugepage=always`, `numa_balancing=disable`), writes `/etc/sysctl.d/90-strix-halo.conf` (`vm.compaction_proactiveness = 20`, `vm.compact_unevictable_allowed = 1`), and reloads `sysctl`. |
 | `ujust strix-halo-status` | Framework Desktop only | Prints `/proc/cmdline`, `dmesg` `GTT memory ready` sizing, and active compaction sysctl values. |
 | `ujust strix-halo-reset` | Framework Desktop only | Removes the Strix Halo kernel arguments and `/etc/sysctl.d/90-strix-halo.conf`, then reloads `sysctl`. |
+| `ujust hardware-check` | All hosts | Prints a read-only `PASS / WARN / FAIL` table (via `gum table` or plain-text fallback) covering Wi-Fi, Ethernet, Bluetooth, PipeWire audio/mic, GPU/GTT/Vulkan, NPU (`/dev/accel/accel0`), camera, power/sleep, and live persistence. |
 
 After running `ujust strix-halo-tune` and rebooting on the Framework Desktop, confirm GTT sizing with `ujust strix-halo-status`. Expect `dmesg | grep "GTT memory ready"` to show `131072M`.
 
