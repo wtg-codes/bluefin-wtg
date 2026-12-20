@@ -30,4 +30,5 @@ Tracking checklist for the `bluefin-wtg` overhaul on `projectbluefin/finpilot`. 
 - [x] Add personal Flatpak preinstalls (`org.gnome.Loupe`, `com.visualstudio.code`, `com.google.Chrome`, `com.slack.Slack`, `com.discordapp.Discord`, `de.haeckerfelix.Shortwave`) in `custom/flatpaks/default.preinstall`
 - [x] Add on-demand `Build Installer ISO` workflow (`.github/workflows/build-iso.yml`, `workflow_dispatch`)
 - [x] Add Titanoboa Live GNOME Desktop ISO builder (`iso/live/`) and on-demand `Build Live ISO` workflow (`.github/workflows/build-live-iso.yml`, `workflow_dispatch`)
+- [x] Fix Live ISO Anaconda Web UI (`install_weak_deps=1` + `firefox`, `anaconda-webui`, `cockpit-ws`, `cockpit-bridge`), fix `var-tmp.mount` (`size=50%`), and add `LIVE_PERSIST` GRUB entry + `iso/live/setup-usb-persistence.sh` (`#211`)
 - [ ] Audit remaining inherited `common/bluefin` Brewfiles before adding extras under `custom/`

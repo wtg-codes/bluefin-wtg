@@ -33,6 +33,16 @@ sha256sum -c bluefin-wtg-stable-testing-live.iso.sha256
 sudo dd if=bluefin-wtg-stable-testing-live.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
+#### Persistent Live USB (Use Full 63 GB+ Stick)
+
+To keep files and Flatpaks across reboots on a 64 GB or larger USB drive, format the remaining unallocated space after flashing the ISO:
+
+```bash
+sudo ./iso/live/setup-usb-persistence.sh /dev/sdX
+```
+
+Boot from the USB drive and select **`Bluefin-WTG Live (Persistent USB)`** in GRUB (`Bluefin-WTG Live` stays the non-persistent default, and `Bluefin-WTG Live (Safe Graphics)` boots with `nomodeset`). The **Install to Hard Drive** installer remains available in the persistent session. `bootc upgrade` still requires an installed system rather than a live USB overlay.
+
 ### Lightweight Anaconda Installer ISO
 
 If you only need a small installer image without a live GNOME desktop session, open the [**Build Installer ISO** workflow](https://github.com/wtg-codes/bluefin-wtg/actions/workflows/build-iso.yml), download **`bluefin-wtg-<tag>-installer-usb`** (90-day retention, `compression-level: 0`), and extract the `.zip` to get `install.iso`. You can also boot an official Fedora Silverblue 44 or Bluefin Live ISO, install it, and switch with `bootc` below.
