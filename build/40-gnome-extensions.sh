@@ -14,18 +14,17 @@ set -euo pipefail
 # schema default, which is how Bluefin enables its own set. A user who has
 # already chosen extensions in dconf keeps that choice.
 #
-# To turn it on:
-#   1. mv build/40-gnome-extensions.sh.example build/40-gnome-extensions.sh
-#   2. Copy the RUN block for 40-gnome-extensions.sh from build/README.md into
-#      the Containerfile, after the 20-packages-and-services.sh block.
-#   3. Add the extensions you want to the lists in sections 1 and 2.
+# This script is active in the Containerfile (between 20-packages-and-services.sh
+# and 90-cleanup.sh). It installs 6 pinned GNOME 50 extensions from
+# extensions.gnome.org and 2 pinned extensions from projectbluefin/bluefin-bling.
 #
 # Every download is pinned to an immutable reference (an extensions.gnome.org
 # version_tag, a GitHub commit) and checked against a sha256 before anything is
 # unpacked. Extensions run as JavaScript inside gnome-shell with every user's
 # session privileges, and the finished image is signed, so a floating branch or
-# "latest release" would let an upstream change ship in the image unseen. The
-# comments on each list say how to refresh its pins.
+# "latest release" would let an upstream change ship in the image unseen. To add
+# or refresh an extension, update its pinned entry in sections 1 or 2 using the
+# commands documented right above each list.
 ###############################################################################
 
 EXTENSIONS_DIR=/usr/share/gnome-shell/extensions
