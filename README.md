@@ -167,6 +167,16 @@ Installed from Flathub (`Branch=stable`) on first boot alongside upstream `proje
 
 </details>
 
+### `v0.9.0` Artwork
+
+Three council-selected Space-Dino wallpapers are packaged under `custom/files/usr/share/backgrounds/bluefin-wtg/` (~1.45 MB total) and registered via `custom/files/usr/share/gnome-background-properties/bluefin-wtg.xml` so they appear in **GNOME Settings -> Appearance**:
+
+- **Cockpit Horizon** (`cockpit-horizon.jpg`)
+- **Strix Halo Observatory** (`strix-halo-observatory.jpg`)
+- **Orbital Deinonychus** (`orbital-deinonychus.jpg`)
+
+Removing `custom/files/usr/share/backgrounds/bluefin-wtg/` and its background XML restores the upstream Bluefin defaults.
+
 ## Security and Signing
 
 - **Keyless OIDC signing:** `build-image.yml` signs published images with Sigstore Cosign via GitHub Actions OIDC (`id-token: write`) and records build attestations. `promote-main-to-stable.yml` checks the candidate's Cosign identity regexp before promotion.
