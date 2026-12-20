@@ -73,19 +73,25 @@ jobs:
           touch "${GITHUB_WORKSPACE}/output/bluefin-wtg-${IMAGE_TAG}-live.iso"
 
       - name: Build Live Desktop ISO with Titanoboa
+        id: titanoboa
         uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
         with:
           image-ref: localhost/bluefin-wtg-live:${{ steps.vars.outputs.tag }}
           iso-dest: ${{ github.workspace }}/output/bluefin-wtg-${{ steps.vars.outputs.tag }}-live.iso
 
-      - name: Generate SHA-256 checksum
+      - name: Move ISO and generate SHA-256 checksum
         env:
           IMAGE_TAG: ${{ steps.vars.outputs.tag }}
+          ISO_SRC: ${{ steps.titanoboa.outputs.iso-dest }}
         run: |
           set -euo pipefail
+          ISO_DEST="${GITHUB_WORKSPACE}/output/bluefin-wtg-${IMAGE_TAG}-live.iso"
+          if [[ -n "${ISO_SRC}" && "${ISO_SRC}" != "${ISO_DEST}" && -f "${ISO_SRC}" ]]; then
+            mv -f "${ISO_SRC}" "${ISO_DEST}"
+          fi
+          test -s "${ISO_DEST}"
           (
-            cd output
-            test -s "bluefin-wtg-${IMAGE_TAG}-live.iso"
+            cd "${GITHUB_WORKSPACE}/output"
             sha256sum "bluefin-wtg-${IMAGE_TAG}-live.iso" > "bluefin-wtg-${IMAGE_TAG}-live.iso.sha256"
             ls -lh
           )
