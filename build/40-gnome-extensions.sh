@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ###############################################################################
-# Example: GNOME Shell extensions
+# GNOME Shell extensions
 ###############################################################################
 # Installs GNOME Shell extensions system-wide and enables them for every user,
 # including users created after the image was built.
@@ -64,6 +64,10 @@ verify_sha256() {
 EGO_EXTENSIONS=(
 	"caffeine@patapon.info 76057 3ec59c6d1a62c26ba5c45128b084b62ef4e112fa66008768b5094df940e6a164"
 	"blur-my-shell@aunetx 75939 9ad74044e7ece1e9a2025ddab107240fcc9b5e33ed2b2b651ea97ae7b8a29df4"
+	"dash-to-dock@micxgx.gmail.com 79422 570c4f6ffffee71c13c6f97bc3beddf0f0edc3d0cef01dbc79473ffa3b2c92fb"
+	"appindicatorsupport@rgcjonas.gmail.com 75340 94fe0ef32b84f184fee0ce2bb0edca7020a99e48210c43bbfc0c884a5c4660de"
+	"gsconnect@andyholmes.github.io 76737 30293c8d4fa2a3193e777202759ffa95888dfc4fc32202a7896e19ac9b12268d"
+	"logomenu@aryan_k 75631 78e6507d9aa033a17e7e2997ac5a1190b327b97ba019a313f1a9285854753ed2"
 )
 
 for entry in "${EGO_EXTENSIONS[@]}"; do

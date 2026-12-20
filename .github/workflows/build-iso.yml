@@ -1,0 +1,71 @@
+name: Build Installer ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag to bake into the installer ISO"
+        required: false
+        default: "stable-testing"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    name: Build Installer ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install just
+        env:
+          # renovate: datasource=github-releases depName=casey/just
+          JUST_VERSION: "1.59.0"
+        run: |
+          set -euo pipefail
+          if command -v just >/dev/null 2>&1; then
+            just --version
+            exit 0
+          fi
+          base="https://github.com/casey/just/releases/download/${JUST_VERSION}"
+          asset="just-${JUST_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -sSfL --retry 5 --retry-delay 3 --retry-all-errors -o "${asset}" "${base}/${asset}"
+          curl -sSfL --retry 5 --retry-delay 3 --retry-all-errors -o SHA256SUMS "${base}/SHA256SUMS"
+          grep -F "${asset}" SHA256SUMS | sha256sum -c -
+          tar xzf "${asset}" -C /tmp just
+          sudo install -m 0755 /tmp/just /usr/local/bin/just
+          rm -f "${asset}" SHA256SUMS /tmp/just
+          just --version
+
+      - name: Ensure podman and jq are installed
+        run: |
+          set -euo pipefail
+          missing=()
+          command -v podman >/dev/null 2>&1 || missing+=(podman)
+          command -v jq >/dev/null 2>&1 || missing+=(jq)
+          if [[ "${#missing[@]}" -gt 0 ]]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends "${missing[@]}"
+          fi
+          podman --version
+          jq --version
+
+      - name: Build installer ISO
+        env:
+          IMAGE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          just build-iso ghcr.io/wtg-codes/bluefin-wtg "${IMAGE_TAG}"
+          ls -lh output/bootiso/install.iso
+
+      - name: Upload installer ISO artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bluefin-wtg-${{ inputs.tag }}-install-iso
+          path: output/bootiso/install.iso
+          if-no-files-found: error
+          retention-days: 7

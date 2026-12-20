@@ -26,6 +26,7 @@ Tracking checklist for the `bluefin-wtg` overhaul on `projectbluefin/finpilot`. 
 
 - [ ] Close superseded issues (`#176`, `#185`–`#190`, `#193`, `#194`)
 - [ ] Delete obsolete pre-reset branches, disable legacy GitHub Pages, and remove legacy GHCR packages and unused signing secrets
-- [ ] Port Bluefin GNOME Shell extensions build script and pinned submodules
-- [ ] Audit inherited `common/bluefin` Flatpak preinstalls and Brewfiles before adding extras under `custom/`
-- [ ] Evaluate an optional `workflow_dispatch` CI workflow for `just build-iso` on `ubuntu-24.04`
+- [x] Port pinned GNOME Shell extensions in `build/40-gnome-extensions.sh` (GNOME 50: `caffeine`, `blur-my-shell`, `dash-to-dock`, `appindicatorsupport`, `gsconnect`, `logomenu`, plus `bluefin-bling` `power-status-color` and `syncthing-toggle`)
+- [x] Add personal Flatpak preinstalls (`org.gnome.Loupe`, `com.visualstudio.code`, `com.google.Chrome`, `com.slack.Slack`, `com.discordapp.Discord`, `de.haeckerfelix.Shortwave`) in `custom/flatpaks/default.preinstall`
+- [x] Add on-demand `Build Installer ISO` workflow (`.github/workflows/build-iso.yml`, `workflow_dispatch`)
+- [ ] Audit remaining inherited `common/bluefin` Brewfiles before adding extras under `custom/`

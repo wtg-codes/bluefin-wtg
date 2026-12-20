@@ -26,7 +26,26 @@ Branch=stable
 [Flatpak Preinstall com.mattjakeman.ExtensionManager]
 Branch=stable
 
-# Add another by appending a section, for example:
-#
-# [Flatpak Preinstall io.github.flattool.Warehouse]
-# Branch=stable
+# GNOME image viewer.
+[Flatpak Preinstall org.gnome.Loupe]
+Branch=stable
+
+# Visual Studio Code editor.
+[Flatpak Preinstall com.visualstudio.code]
+Branch=stable
+
+# Google Chrome web browser.
+[Flatpak Preinstall com.google.Chrome]
+Branch=stable
+
+# Slack messaging client.
+[Flatpak Preinstall com.slack.Slack]
+Branch=stable
+
+# Discord chat client.
+[Flatpak Preinstall com.discordapp.Discord]
+Branch=stable
+
+# Shortwave internet radio player.
+[Flatpak Preinstall de.haeckerfelix.Shortwave]
+Branch=stable
