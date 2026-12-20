@@ -31,3 +31,4 @@ Tracking checklist for the `bluefin-wtg` overhaul on `projectbluefin/finpilot`. 
 - [x] Add on-demand `Build Installer ISO` workflow (`.github/workflows/build-iso.yml`, `workflow_dispatch`)
 - [x] Add Titanoboa Live GNOME Desktop ISO builder (`iso/live/`) and on-demand `Build Live ISO` workflow (`.github/workflows/build-live-iso.yml`, `workflow_dispatch`)
 - [ ] Audit remaining inherited `common/bluefin` Brewfiles before adding extras under `custom/`
+- [x] Add `ujust live-export` and `ujust live-import` user data/`dconf` carryover recipes (`custom/ujust/live-transfer.just`, `#214` — in Draft PR)
