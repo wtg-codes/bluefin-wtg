@@ -79,6 +79,9 @@ for entry in "${EGO_EXTENSIONS[@]}"; do
 
 	mkdir -p "${EXTENSIONS_DIR}/${uuid}"
 	unzip -q -o /tmp/extension.zip -d "${EXTENSIONS_DIR}/${uuid}"
+	# extensions.gnome.org packages metadata.json with mode 0600, which blocks
+	# non-root gnome-shell sessions from loading system-wide extensions.
+	chmod -R a+rX "${EXTENSIONS_DIR}/${uuid}"
 	rm -f /tmp/extension.zip
 
 	INSTALLED_EXTENSIONS+=("${uuid}")
@@ -119,6 +122,7 @@ for entry in "${GITHUB_EXTENSIONS[@]}"; do
 	uuid="$(jq -r .uuid "${source_dir}/metadata.json")"
 	mkdir -p "${EXTENSIONS_DIR}/${uuid}"
 	cp -a "${source_dir}/." "${EXTENSIONS_DIR}/${uuid}/"
+	chmod -R a+rX "${EXTENSIONS_DIR}/${uuid}"
 	rm -rf "${work_dir}"
 
 	INSTALLED_EXTENSIONS+=("${uuid}")
