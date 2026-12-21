@@ -184,12 +184,16 @@ hardware-check:
     gpu_check() {
         local parts=()
         local gpu_status="WARN"
+        local has_amd_gpu=0
         if command -v lspci >/dev/null 2>&1; then
             local gpus=""
             gpus="$(lspci 2>/dev/null | awk '/VGA compatible controller|Display controller|3D controller/{sub(/^[^ ]+ [^:]+: /, ""); print}' || true)"
             if [[ -n "${gpus}" ]]; then
                 parts+=("${gpus}")
                 gpu_status="PASS"
+                if grep -qiE '(^|[^[:alnum:]])(AMD|ATI)([^[:alnum:]]|$)|Advanced Micro Devices|Radeon' <<<"${gpus}"; then
+                    has_amd_gpu=1
+                fi
             else
                 parts+=("no PCI GPU found")
             fi
@@ -197,7 +201,7 @@ hardware-check:
             parts+=("lspci unavailable")
         fi
 
-        if command -v dmesg >/dev/null 2>&1; then
+        if ((has_amd_gpu == 1)) && command -v dmesg >/dev/null 2>&1; then
             local dm=""
             if dm="$(dmesg 2>/dev/null)"; then
                 local gtt=""
@@ -306,7 +310,16 @@ hardware-check:
                 add_row "Live Persistence" "WARN" "live session without LIVE_PERSIST; / free: ${root_avail}"
             fi
         else
-            add_row "Live Persistence" "PASS" "installed system (/ free: ${root_avail})"
+            # On installed Fedora 44 bootc/composefs systems, / is a read-only
+            # overlay reporting 0 free space; report writable storage on /var.
+            local storage_path="/var"
+            local storage_avail=""
+            storage_avail="$(df -h --output=avail "${storage_path}" 2>/dev/null | awk 'NR==2 {gsub(/^[ \t]+|[ \t]+$/, ""); print}' || true)"
+            if [[ -z "${storage_avail}" ]]; then
+                storage_path="/"
+                storage_avail="${root_avail}"
+            fi
+            add_row "Live Persistence" "PASS" "installed system (${storage_path} free: ${storage_avail})"
         fi
     }
 
