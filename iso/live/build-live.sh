@@ -79,7 +79,7 @@ systemd-firstboot --timezone UTC
 install -d -m 0755 /usr/lib/bootc-image-builder
 cp -v /src/iso.yaml /usr/lib/bootc-image-builder/iso.yaml
 
-cat >/usr/local/bin/bluefin-wtg-live-welcome <<'EOF'
+cat >/usr/bin/bluefin-wtg-live-welcome <<'EOF'
 #!/usr/bin/env bash
 
 set -euo pipefail
@@ -129,7 +129,7 @@ BANNER
 
 exec "${SHELL:-/bin/bash}"
 EOF
-chmod 0755 /usr/local/bin/bluefin-wtg-live-welcome
+chmod 0755 /usr/bin/bluefin-wtg-live-welcome
 
 install -d -m 0755 /etc/skel/.config/autostart
 shopt -s nullglob
@@ -151,7 +151,7 @@ cat >/etc/skel/.config/autostart/bluefin-wtg-live-welcome.desktop <<'EOF'
 Type=Application
 Name=bluefin-wtg Live Welcome
 Comment=Open the bluefin-wtg Live USB status banner and quick commands
-Exec=/usr/local/bin/bluefin-wtg-live-welcome
+Exec=/usr/bin/bluefin-wtg-live-welcome
 Icon=utilities-terminal
 Terminal=true
 X-GNOME-Autostart-enabled=true
