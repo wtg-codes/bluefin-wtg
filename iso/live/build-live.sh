@@ -79,7 +79,7 @@ systemd-firstboot --timezone UTC
 install -d -m 0755 /usr/lib/bootc-image-builder
 cp -v /src/iso.yaml /usr/lib/bootc-image-builder/iso.yaml
 
-cat >/usr/local/bin/bluefin-wtg-live-welcome <<'EOF'
+cat >/usr/bin/bluefin-wtg-live-welcome <<'EOF'
 #!/usr/bin/env bash
 
 set -euo pipefail
@@ -129,7 +129,7 @@ BANNER
 
 exec "${SHELL:-/bin/bash}"
 EOF
-chmod 0755 /usr/local/bin/bluefin-wtg-live-welcome
+chmod 0755 /usr/bin/bluefin-wtg-live-welcome
 
 install -d -m 0755 /etc/skel/.config/autostart
 shopt -s nullglob
@@ -146,12 +146,21 @@ EOF
 done
 shopt -u nullglob
 
+# Prevent livesys-gnome from copying org.fedoraproject.welcome-screen.desktop
+# into /home/liveuser/.config/autostart/ at boot (keeps liveinst.desktop intact).
+rm -f /usr/share/applications/org.fedoraproject.welcome-screen.desktop \
+	/usr/share/anaconda/gnome/org.fedoraproject.welcome-screen.desktop \
+	/etc/xdg/autostart/org.fedoraproject.welcome-screen.desktop
+if [[ -f /usr/libexec/livesys/sessions.d/livesys-gnome ]]; then
+	sed -i '/welcome-screen/d' /usr/libexec/livesys/sessions.d/livesys-gnome
+fi
+
 cat >/etc/skel/.config/autostart/bluefin-wtg-live-welcome.desktop <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=bluefin-wtg Live Welcome
 Comment=Open the bluefin-wtg Live USB status banner and quick commands
-Exec=/usr/local/bin/bluefin-wtg-live-welcome
+Exec=/usr/bin/bluefin-wtg-live-welcome
 Icon=utilities-terminal
 Terminal=true
 X-GNOME-Autostart-enabled=true
