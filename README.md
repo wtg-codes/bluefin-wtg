@@ -33,6 +33,10 @@ sha256sum -c bluefin-wtg-stable-testing-live.iso.sha256
 sudo dd if=bluefin-wtg-stable-testing-live.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
+#### Persistent Live USB
+
+To persist files and Flatpaks across reboots on a 64 GB or larger USB drive, either run **`ujust persistence`** right from the first-boot Live USB session (auto-detects the USB device, formats `LIVE_PERSIST` with `LiveOS/overlayfs` and `LiveOS/ovlwork`, and offers to reboot) or run `sudo ./iso/live/setup-usb-persistence.sh /dev/sdX` before booting. Then select **`Bluefin-WTG Live (Persistent USB)`** in GRUB.
+
 ### Lightweight Anaconda Installer ISO
 
 If you only need a small installer image without a live GNOME desktop session, open the [**Build Installer ISO** workflow](https://github.com/wtg-codes/bluefin-wtg/actions/workflows/build-iso.yml), download **`bluefin-wtg-<tag>-installer-usb`** (90-day retention, `compression-level: 0`), and extract the `.zip` to get `install.iso`. You can also boot an official Fedora Silverblue 44 or Bluefin Live ISO, install it, and switch with `bootc` below.
@@ -128,6 +132,7 @@ Custom recipes in `custom/ujust/` are merged into `/usr/share/ublue-os/just/60-c
 | `ujust strix-halo-tune` | Framework Desktop only | Idempotently adds Strix Halo kernel arguments (`iommu=pt`, `pcie_aspm.policy=performance`, `amdgpu.runpm=0`, `ttm.pages_limit=33554432`, `ttm.page_pool_size=33554432`, `transparent_hugepage=always`, `numa_balancing=disable`), writes `/etc/sysctl.d/90-strix-halo.conf` (`vm.compaction_proactiveness = 20`, `vm.compact_unevictable_allowed = 1`), and reloads `sysctl`. |
 | `ujust strix-halo-status` | Framework Desktop only | Prints `/proc/cmdline`, `dmesg` `GTT memory ready` sizing, and active compaction sysctl values. |
 | `ujust strix-halo-reset` | Framework Desktop only | Removes the Strix Halo kernel arguments and `/etc/sysctl.d/90-strix-halo.conf`, then reloads `sysctl`. |
+| `ujust persistence` | Live USB only | Auto-detects the removable live USB device, claims remaining free space as `LIVE_PERSIST` (`ext4` with `LiveOS/overlayfs` and `LiveOS/ovlwork`), and offers to reboot into `Bluefin-WTG Live (Persistent USB)`. |
 
 After running `ujust strix-halo-tune` and rebooting on the Framework Desktop, confirm GTT sizing with `ujust strix-halo-status`. Expect `dmesg | grep "GTT memory ready"` to show `131072M`.
 

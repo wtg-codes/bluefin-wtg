@@ -1,0 +1,165 @@
+# vim: set ft=make :
+####################
+### persistence.just
+####################
+## First-boot Live USB persistence setup (issue #221).
+##
+## Claims unallocated free space on the removable USB drive backing the Live
+## session, creates an ext4 LIVE_PERSIST partition with the OverlayFS directory
+## layout expected by dracut dmsquash-live, and offers to reboot into
+## "Bluefin-WTG Live (Persistent USB)".
+
+# Claim free space on the Live USB drive for persistent LIVE_PERSIST storage
+[group('System')]
+persistence:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    if ! grep -qw 'rd\.live\.image' /proc/cmdline; then
+        echo "ujust persistence is intended for Live USB sessions only."
+        echo "This system does not appear to be booted from a Live ISO."
+        exit 0
+    fi
+
+    overlay_label="$(findmnt -no LABEL /run/initramfs/overlayfs 2>/dev/null || true)"
+    persist_dev="$(blkid -L LIVE_PERSIST 2>/dev/null || true)"
+    if [[ "${overlay_label}" == "LIVE_PERSIST" ]]; then
+        root_avail="$(df -h --output=avail / 2>/dev/null | awk 'NR==2 {gsub(/^[ \t]+|[ \t]+$/, ""); print}' || echo "?")"
+        echo "LIVE_PERSIST is already active on /run/initramfs/overlayfs (free space on /: ${root_avail})."
+        exit 0
+    fi
+
+    if [[ -n "${persist_dev}" ]]; then
+        echo "A LIVE_PERSIST partition already exists at ${persist_dev}, but it is not active in this session."
+        echo "Reboot and select 'Bluefin-WTG Live (Persistent USB)' in GRUB."
+        exit 0
+    fi
+
+    live_src="$(findmnt -no SOURCE /run/initramfs/live 2>/dev/null || true)"
+    live_src="${live_src%%\[*}"
+    if [[ -z "${live_src}" || ! -b "${live_src}" ]]; then
+        echo "Error: could not determine the block device backing /run/initramfs/live (found: '${live_src}')." >&2
+        exit 1
+    fi
+
+    pkname="$(lsblk -ndo PKNAME "${live_src}" 2>/dev/null | head -n 1 || true)"
+    if [[ -n "${pkname}" ]]; then
+        DEV="/dev/${pkname}"
+    else
+        src_type="$(lsblk -ndo TYPE "${live_src}" 2>/dev/null | head -n 1 || true)"
+        if [[ "${src_type}" == "disk" ]]; then
+            DEV="${live_src}"
+        else
+            echo "Error: could not resolve parent whole disk for ${live_src} (type: '${src_type}')." >&2
+            exit 1
+        fi
+    fi
+
+    if [[ ! -b "${DEV}" ]]; then
+        echo "Error: ${DEV} is not a block device." >&2
+        exit 1
+    fi
+
+    rm_flag="$(lsblk -ndo RM "${DEV}" 2>/dev/null | tr -d '[:space:]' || true)"
+    tran_flag="$(lsblk -ndo TRAN "${DEV}" 2>/dev/null | tr -d '[:space:]' || true)"
+    if [[ "${rm_flag}" != "1" && "${tran_flag}" != "usb" ]]; then
+        echo "Error: refusing non-removable, non-USB device ${DEV} (RM=${rm_flag:-unknown}, TRAN=${tran_flag:-unknown})." >&2
+        exit 1
+    fi
+
+    for mnt in / /boot /boot/efi; do
+        src="$(findmnt -n -o SOURCE "${mnt}" 2>/dev/null || true)"
+        [[ -z "${src}" ]] && continue
+        while IFS= read -r child; do
+            if [[ "${src}" == "${child}" || "${src}" == "${child}["* ]]; then
+                echo "Error: refusing ${DEV}; ${child} backs mounted system path ${mnt}." >&2
+                exit 1
+            fi
+        done < <(lsblk -nro PATH "${DEV}")
+    done
+
+    labels="$(lsblk -nro LABEL "${DEV}" 2>/dev/null || true)"
+    if grep -Fxq "LIVE_PERSIST" <<<"${labels}"; then
+        echo "Error: ${DEV} already contains a LIVE_PERSIST partition." >&2
+        exit 1
+    fi
+
+    free_sectors="$(sudo sfdisk --list-free "${DEV}" 2>/dev/null | awk 'NF>=3 && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ { last=$3 } END { print last+0 }')"
+    if [[ "${free_sectors}" -lt 524288 ]]; then
+        echo "Error: insufficient unallocated free space on ${DEV} (found ${free_sectors} sectors; need at least 256 MiB)." >&2
+        exit 1
+    fi
+    free_mib="$((free_sectors / 2048))"
+
+    echo "Detected Live USB device: ${DEV} (~${free_mib} MiB unallocated space available)"
+    lsblk "${DEV}"
+    echo ""
+
+    proceed=0
+    if command -v gum >/dev/null 2>&1; then
+        if gum confirm "Create an ext4 LIVE_PERSIST partition in the free space on ${DEV}?"; then
+            proceed=1
+        fi
+    else
+        read -r -p "Create an ext4 LIVE_PERSIST partition in the free space on ${DEV}? [y/N]: " reply
+        case "${reply}" in
+            [Yy]|[Yy][Ee][Ss]) proceed=1 ;;
+            *) proceed=0 ;;
+        esac
+    fi
+
+    if ((proceed != 1)); then
+        echo "Cancelled."
+        exit 0
+    fi
+
+    before_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"
+    printf 'type=linux\n' | sudo sfdisk --append "${DEV}"
+    sudo partprobe "${DEV}" || true
+    sudo udevadm settle
+    after_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"
+
+    new_part="$(comm -13 <(printf '%s\n' "${before_parts}") <(printf '%s\n' "${after_parts}") | tail -n 1)"
+    if [[ -z "${new_part}" || ! -b "${new_part}" ]]; then
+        echo "Error: could not detect the newly created partition on ${DEV}." >&2
+        exit 1
+    fi
+
+    sudo mkfs.ext4 -L LIVE_PERSIST "${new_part}"
+
+    tmpmnt="$(mktemp -d)"
+    cleanup() {
+        if mountpoint -q "${tmpmnt}"; then
+            sudo umount "${tmpmnt}" || true
+        fi
+        rmdir "${tmpmnt}" || true
+    }
+    trap cleanup EXIT
+
+    sudo mount "${new_part}" "${tmpmnt}"
+    sudo mkdir -p "${tmpmnt}/LiveOS/overlayfs" "${tmpmnt}/LiveOS/ovlwork"
+    sync
+    sudo umount "${tmpmnt}"
+
+    echo ""
+    echo "Created ext4 LIVE_PERSIST partition on ${new_part} with /LiveOS/overlayfs and /LiveOS/ovlwork."
+    echo ""
+
+    do_reboot=0
+    if command -v gum >/dev/null 2>&1; then
+        if gum confirm "Reboot now into Bluefin-WTG Live (Persistent USB)?"; then
+            do_reboot=1
+        fi
+    else
+        read -r -p "Reboot now into Bluefin-WTG Live (Persistent USB)? [y/N]: " reply
+        case "${reply}" in
+            [Yy]|[Yy][Ee][Ss]) do_reboot=1 ;;
+            *) do_reboot=0 ;;
+        esac
+    fi
+
+    if ((do_reboot == 1)); then
+        sudo systemctl reboot
+    else
+        echo "When ready, reboot and select 'Bluefin-WTG Live (Persistent USB)' in GRUB."
+    fi
