@@ -305,7 +305,7 @@ hardware-check:
             if [[ -n "${persist}" ]]; then
                 add_row "Live Persistence" "PASS" "LIVE_PERSIST mounted (${persist}); / free: ${root_avail}"
             elif grep -q 'LABEL=LIVE_PERSIST' <<<"${cmdline}"; then
-                add_row "Live Persistence" "WARN" "requested in cmdline but not mounted; / free: ${root_avail}"
+                add_row "Live Persistence" "FAIL" "requested in cmdline but not mounted; / free: ${root_avail}"
             else
                 add_row "Live Persistence" "WARN" "live session without LIVE_PERSIST; / free: ${root_avail}"
             fi

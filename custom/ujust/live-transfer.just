@@ -16,14 +16,17 @@ live-export dir="":
     #!/usr/bin/env bash
     set -euo pipefail
 
-    DEFAULT_DIR="/run/initramfs/overlayfs/bluefin-wtg-transfer"
     TARGET_DIR="${1:-}"
     ITEMS=("Documents" "Downloads" ".config/git" ".ssh")
     TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 
     if [[ -z "${TARGET_DIR}" ]]; then
-        if command -v findmnt >/dev/null 2>&1 && findmnt -rn -S LABEL=LIVE_PERSIST >/dev/null 2>&1; then
-            TARGET_DIR="${DEFAULT_DIR}"
+        persist_mnt=""
+        if command -v findmnt >/dev/null 2>&1; then
+            persist_mnt="$(findmnt -rn -f -S LABEL=LIVE_PERSIST -o TARGET 2>/dev/null || true)"
+        fi
+        if [[ -n "${persist_mnt}" ]]; then
+            TARGET_DIR="${persist_mnt}/bluefin-wtg-transfer"
         elif [[ "${LIVE_TRANSFER_YES:-0}" != "1" ]]; then
             if command -v gum >/dev/null 2>&1; then
                 TARGET_DIR="$(gum input --placeholder "/run/media/${USER}/USB/bluefin-wtg-transfer" --prompt "Export destination directory: ")" || {
@@ -139,14 +142,17 @@ live-import dir="":
     #!/usr/bin/env bash
     set -euo pipefail
 
-    DEFAULT_DIR="/run/initramfs/overlayfs/bluefin-wtg-transfer"
     INPUT_DIR="${1:-}"
     ITEMS=("Documents" "Downloads" ".config/git" ".ssh")
     TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 
     if [[ -z "${INPUT_DIR}" ]]; then
-        if command -v findmnt >/dev/null 2>&1 && findmnt -rn -S LABEL=LIVE_PERSIST >/dev/null 2>&1; then
-            INPUT_DIR="${DEFAULT_DIR}"
+        persist_mnt=""
+        if command -v findmnt >/dev/null 2>&1; then
+            persist_mnt="$(findmnt -rn -f -S LABEL=LIVE_PERSIST -o TARGET 2>/dev/null || true)"
+        fi
+        if [[ -n "${persist_mnt}" ]]; then
+            INPUT_DIR="${persist_mnt}/bluefin-wtg-transfer"
         elif [[ "${LIVE_TRANSFER_YES:-0}" != "1" ]]; then
             if command -v gum >/dev/null 2>&1; then
                 INPUT_DIR="$(gum input --placeholder "/run/media/${USER}/USB/bluefin-wtg-transfer" --prompt "Import source directory (backup root or export-* folder): ")" || {
