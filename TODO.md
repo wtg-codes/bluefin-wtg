@@ -2,32 +2,38 @@
 
 Tracking checklist for the `bluefin-wtg` overhaul on `projectbluefin/finpilot`. See [docs/OVERHAUL_PLAN.md](docs/OVERHAUL_PLAN.md) for full details and issue disposition.
 
-## Phase 1 — Reset PR (`reset/finpilot-overhaul`)
+## Phase 1 — Reset, Extensions, Flatpaks & Live ISO (Complete)
 
 - [x] Reset repository in place onto `projectbluefin/finpilot` (`#196`, `#197`)
 - [x] Align image identity to `bluefin-wtg` / `wtg-codes` across `Containerfile`, `Justfile`, workflows, tests, and agent skills
 - [x] Enable upstream `projectbluefin/common` `bluefin/` UI layer in `build/10-overlay.sh`
 - [x] Install `distrobox` in `build/20-packages-and-services.sh`
-- [x] Add `custom/files/usr/share/bluefin-wtg/distrobox.ini` and `custom/ujust/setup-workspace.just`
+- [x] Update `ujust setup-workspace` (`custom/ujust/setup-workspace.just`) to install `agy-box-manager`, add `agy-box-manager.desktop` with optional dock pin, and provision a box
 - [x] Add opt-in Framework Desktop recipes in `custom/ujust/strix-halo.just` (`#191`)
 - [x] Rewrite `README.md` for Framework Desktop + Framework Laptop 13 (`#192`) and add `docs/OVERHAUL_PLAN.md`
-- [ ] Review and merge Draft PR from `reset/finpilot-overhaul` to `main`
+- [x] PR #201 merged (`reset/finpilot-overhaul` -> `main`, `e4d1a18`)
+- [x] Activate pinned GNOME 50 extensions in `build/40-gnome-extensions.sh` (6 `extensions.gnome.org` + 2 `projectbluefin/bluefin-bling`) and update its active-script header (`#206`)
+- [x] Validate Flatpak preinstalls in `custom/flatpaks/default.preinstall`: 3 template defaults (`org.mozilla.Thunderbird`, `com.github.tchx84.Flatseal`, `com.mattjakeman.ExtensionManager`) + 6 added personal apps (`org.gnome.Loupe`, `com.visualstudio.code`, `com.google.Chrome`, `com.slack.Slack`, `com.discordapp.Discord`, `de.haeckerfelix.Shortwave`) = 9/9 validated
+- [x] Add on-demand `Build Installer ISO` workflow (`.github/workflows/build-iso.yml`, `workflow_dispatch`)
+- [x] Add Titanoboa Live GNOME Desktop ISO builder (`iso/live/`) and `Build Live ISO` workflow (`.github/workflows/build-live-iso.yml`, manual + auto on `:stable` promotion/release)
 
-## Phase 2 — Hardware Rollout
+## Post-Merge Housekeeping & Verification (Complete)
 
-- [ ] Confirm first `main` build publishes signed `ghcr.io/wtg-codes/bluefin-wtg:stable-testing`
-- [ ] Framework Desktop: set BIOS UMA to **1 GB**, switch to `:stable-testing`, validate Bluefin UI, `ujust setup-workspace`, and `uupd`
-- [ ] Framework Desktop: run `ujust strix-halo-tune`, reboot, confirm `ujust strix-halo-status` reports `131072M` GTT memory ready (`#191`)
-- [ ] Framework Desktop: build and smoke-test local installer ISO (`just build-iso ghcr.io/wtg-codes/bluefin-wtg stable-testing`, `just run-vm-iso`)
-- [ ] Promote tested digest to `:stable` via `promote-main-to-stable.yml` and manual PR merge
+- [x] 13 stale remote branches deleted (`main` remains once open Draft PRs merge)
+- [x] GitHub Pages disabled (Docusaurus retired)
+- [x] Legacy GHCR packages deleted (retired pre-reset packages removed; only `bluefin-wtg` remains)
+- [x] 9 superseded issues closed (`#176`, `#185`–`#190`, `#193`, `#194`)
+- [x] First `:stable-testing` build published and signed
+- [x] Live GNOME Desktop ISO built via Titanoboa (`Build Live ISO` run `50588262161`, `3.11 GiB`, 90-day retention) and booted on hardware
+- [x] GitHub Rulesets `30023845` (`main-and-stable-protection`) and `30023846` (`main-required-status-checks`) created and documented in `CONTRIBUTING.md` (`#205`)
+
+## Owner Hardware Steps (Waiting on Human)
+
+- [ ] Framework Desktop: install from Live ISO (or switch to `:stable-testing`), set BIOS **UMA = 1 GB**, run `ujust strix-halo-tune`, reboot, and confirm `ujust strix-halo-status` reports `131072M` GTT memory ready (`#191`)
+- [ ] Framework Desktop: smoke-test `ujust setup-workspace` (`agy-box-manager` install + launcher + dock pin + box creation) and `uupd` update loop
+- [ ] Merge the `Promote main to stable` PR manually in the GitHub UI to promote `:stable` (and trigger automatic `bluefin-wtg-stable-live.iso` build)
 - [ ] Framework Laptop 13: switch to `ghcr.io/wtg-codes/bluefin-wtg:stable` (do **not** run `ujust strix-halo-tune`)
 
-## Post-Merge Housekeeping & Backlog
+## Backlog
 
-- [ ] Close superseded issues (`#176`, `#185`–`#190`, `#193`, `#194`)
-- [ ] Delete obsolete pre-reset branches, disable legacy GitHub Pages, and remove legacy GHCR packages and unused signing secrets
-- [x] Port pinned GNOME Shell extensions in `build/40-gnome-extensions.sh` (GNOME 50: `caffeine`, `blur-my-shell`, `dash-to-dock`, `appindicatorsupport`, `gsconnect`, `logomenu`, plus `bluefin-bling` `power-status-color` and `syncthing-toggle`)
-- [x] Add personal Flatpak preinstalls (`org.gnome.Loupe`, `com.visualstudio.code`, `com.google.Chrome`, `com.slack.Slack`, `com.discordapp.Discord`, `de.haeckerfelix.Shortwave`) in `custom/flatpaks/default.preinstall`
-- [x] Add on-demand `Build Installer ISO` workflow (`.github/workflows/build-iso.yml`, `workflow_dispatch`)
-- [x] Add Titanoboa Live GNOME Desktop ISO builder (`iso/live/`) and on-demand `Build Live ISO` workflow (`.github/workflows/build-live-iso.yml`, `workflow_dispatch`)
 - [ ] Audit remaining inherited `common/bluefin` Brewfiles before adding extras under `custom/`

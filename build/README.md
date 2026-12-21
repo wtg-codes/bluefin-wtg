@@ -19,7 +19,8 @@ Helpers, not phases: `copr-helpers.sh` (sourced), `validate-brewfiles.sh`, and
 
 ## Examples
 
-Inactive until you activate them:
+Inactive until you activate them (`40-gnome-extensions.sh` is already active
+and listed under Phases above):
 
 - `30-tailscale.sh.example` — a third-party RPM repository done safely
 - `50-nvidia.sh.example` — NVIDIA drivers and CDI container support
