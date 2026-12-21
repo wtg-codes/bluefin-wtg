@@ -12,7 +12,7 @@ Custom Fedora Silverblue 44 `bootc` desktop image built on `projectbluefin/finpi
 
 ### Download the Live GNOME Desktop USB
 
-Boot a full `bluefin-wtg` GNOME live session on any x86_64 PC with **Install to Hard Drive** (Anaconda Web UI configured to install `ghcr.io/wtg-codes/bluefin-wtg:<tag>`). Safe Graphics (`nomodeset`) is included in the GRUB menu.
+Boot a full `bluefin-wtg` GNOME live session on any x86_64 PC. Login opens straight into the `bluefin-wtg` terminal welcome banner (showing `LIVE_PERSIST` status, free space, and quick `ujust` commands) instead of popping up a generic installer dialog. Run `ujust install-os` whenever you are ready to launch **Install to Hard Drive** (Anaconda Web UI configured to install `ghcr.io/wtg-codes/bluefin-wtg:<tag>`). Safe Graphics (`nomodeset`) is included in the GRUB menu.
 
 1. Open the [**Build Live ISO** workflow](https://github.com/wtg-codes/bluefin-wtg/actions/workflows/build-live-iso.yml) and pick the latest green run.
 2. Scroll to **Artifacts**.
@@ -35,13 +35,13 @@ sudo dd if=bluefin-wtg-stable-testing-live.iso of=/dev/sdX bs=4M status=progress
 
 #### Persistent Live USB (Use Full 63 GB+ Stick)
 
-To keep files and Flatpaks across reboots on a 64 GB or larger USB drive, format the remaining unallocated space after flashing the ISO:
+To keep files and Flatpaks across reboots on a 64 GB or larger USB drive, either run **`ujust persistence`** right from the first-boot Live USB session (auto-detects the USB device, formats `LIVE_PERSIST` with `LiveOS/overlayfs` and `LiveOS/ovlwork`, switches the UEFI GRUB default to **`Bluefin-WTG Live (Persistent USB)`**, and offers to reboot) or run:
 
 ```bash
 sudo ./iso/live/setup-usb-persistence.sh /dev/sdX
 ```
 
-Boot from the USB drive and select **`Bluefin-WTG Live (Persistent USB)`** in GRUB (`Bluefin-WTG Live` stays the non-persistent default, and `Bluefin-WTG Live (Safe Graphics)` boots with `nomodeset`). The **Install to Hard Drive** installer remains available in the persistent session. `bootc upgrade` still requires an installed system rather than a live USB overlay.
+Both scripts flip UEFI GRUB's default to **`Bluefin-WTG Live (Persistent USB)`** (`Bluefin-WTG Live` stays available for stateless boots, and `Bluefin-WTG Live (Safe Graphics)` boots with `nomodeset`). The **Install to Hard Drive** installer remains available in the persistent session. `bootc upgrade` still requires an installed system rather than a live USB overlay.
 
 ### Lightweight Anaconda Installer ISO
 
@@ -138,6 +138,11 @@ Custom recipes in `custom/ujust/` are merged into `/usr/share/ublue-os/just/60-c
 | `ujust strix-halo-tune` | Framework Desktop only | Idempotently adds Strix Halo kernel arguments (`iommu=pt`, `pcie_aspm.policy=performance`, `amdgpu.runpm=0`, `ttm.pages_limit=33554432`, `ttm.page_pool_size=33554432`, `transparent_hugepage=always`, `numa_balancing=disable`), writes `/etc/sysctl.d/90-strix-halo.conf` (`vm.compaction_proactiveness = 20`, `vm.compact_unevictable_allowed = 1`), and reloads `sysctl`. |
 | `ujust strix-halo-status` | Framework Desktop only | Prints `/proc/cmdline`, `dmesg` `GTT memory ready` sizing, and active compaction sysctl values. |
 | `ujust strix-halo-reset` | Framework Desktop only | Removes the Strix Halo kernel arguments and `/etc/sysctl.d/90-strix-halo.conf`, then reloads `sysctl`. |
+| `ujust hardware-check` | All hosts | Prints a read-only `PASS / WARN / FAIL` table (via `gum table` or plain-text fallback) covering Wi-Fi, Ethernet, Bluetooth, PipeWire audio/mic, GPU/GTT/Vulkan, NPU (`/dev/accel/accel0`), camera, power/sleep, and live persistence. |
+| `ujust persistence` | Live USB only | Auto-detects the removable live USB device, claims remaining free space as `LIVE_PERSIST` (`ext4` with `LiveOS/overlayfs` and `LiveOS/ovlwork`), switches the UEFI GRUB default to `Bluefin-WTG Live (Persistent USB)`, and offers to reboot. |
+| `ujust install-os` | Live USB only | Launches `liveinst` to install `bluefin-wtg` from the Live USB session (exits cleanly with a `bootc` hint on already-installed hosts). |
+| `ujust live-export` | Live USB / installed host | Exports selected user folders (`Documents`, `Downloads`, `.config/git`, `.ssh` with safe permissions) and `/org/gnome/desktop/` `dconf` settings to `LIVE_PERSIST` (or a chosen directory) without cloning `liveuser` system state. |
+| `ujust live-import` | Installed host | Restores the latest exported user data and optional `dconf` settings from `LIVE_PERSIST` (or a chosen directory), backing up conflicting files before restoring. |
 
 After running `ujust strix-halo-tune` and rebooting on the Framework Desktop, confirm GTT sizing with `ujust strix-halo-status`. Expect `dmesg | grep "GTT memory ready"` to show `131072M`.
 
@@ -176,6 +181,16 @@ Installed from Flathub (`Branch=stable`) on first boot alongside upstream `proje
 - `de.haeckerfelix.Shortwave` (internet radio)
 
 </details>
+
+### `v0.9.0` Artwork
+
+Three council-selected Space-Dino wallpapers are packaged under `custom/files/usr/share/backgrounds/bluefin-wtg/` (~1.45 MB total) and registered via `custom/files/usr/share/gnome-background-properties/bluefin-wtg.xml` so they appear in **GNOME Settings -> Appearance**. `custom/files/usr/share/glib-2.0/schemas/zz2-bluefin-wtg-wallpaper.gschema.override` sets **Strix Halo Observatory** as the out-of-the-box default (upstream `bluefin-dynamic-wallpaper` automatically respects any non-`*-bluefin.xml` default):
+
+- **Strix Halo Observatory** (`strix-halo-observatory.jpg`, **default**)
+- **Cockpit Horizon** (`cockpit-horizon.jpg`)
+- **Orbital Deinonychus** (`orbital-deinonychus.jpg`)
+
+Removing `custom/files/usr/share/backgrounds/bluefin-wtg/`, its background XML, and `zz2-bluefin-wtg-wallpaper.gschema.override` restores the upstream Bluefin defaults.
 
 ## Security and Signing
 

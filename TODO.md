@@ -37,4 +37,10 @@ Tracking checklist for the `bluefin-wtg` overhaul on `projectbluefin/finpilot`. 
 ## Backlog
 
 - [x] Fix Live ISO Anaconda Web UI (`install_weak_deps=1` + `firefox`, `anaconda-webui`, `cockpit-ws`, `cockpit-bridge`), fix `var-tmp.mount` (`size=50%`), and add `LIVE_PERSIST` GRUB entry + `iso/live/setup-usb-persistence.sh` (`#211`)
+- [x] Add read-only `ujust hardware-check` diagnostic recipe (`custom/ujust/hardware-check.just`, `#213`)
+- [x] Add terminal Live USB welcome banner (`bluefin-wtg-live-welcome`, suppresses installer/welcome autostart) and `ujust install-os` (`custom/ujust/install-os.just`, `#215`)
+- [x] Add `ujust live-export` and `ujust live-import` user data/`dconf` carryover recipes (`custom/ujust/live-transfer.just`, `#214`)
+- [x] Add 3 `v0.9.0` Space-Dino wallpapers (`Strix Halo Observatory` default, `Cockpit Horizon`, `Orbital Deinonychus`), GNOME background XML, and `zz2-bluefin-wtg-wallpaper.gschema.override` (`#216`)
+- [x] Add 1-command first-boot `ujust persistence` recipe with automatic UEFI GRUB default switch (`custom/ujust/persistence.just`, `#221`)
+- [x] Customize `/etc/uwelcome/config.toml` for `bluefin-wtg` greeting, commands, and links (`#223`)
 - [ ] Audit remaining inherited `common/bluefin` Brewfiles before adding extras under `custom/`
