@@ -78,3 +78,81 @@ systemd-firstboot --timezone UTC
 
 install -d -m 0755 /usr/lib/bootc-image-builder
 cp -v /src/iso.yaml /usr/lib/bootc-image-builder/iso.yaml
+
+cat >/usr/local/bin/bluefin-wtg-live-welcome <<'EOF'
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+root_avail="$(df -h --output=avail / | awk 'NR==2 { print $1 }')"
+persist_src="$(findmnt -n -o SOURCE /run/initramfs/overlayfs 2>/dev/null || true)"
+persist_label=""
+if [[ -n "${persist_src}" ]]; then
+	persist_label="$(blkid -s LABEL -o value "${persist_src}" 2>/dev/null || true)"
+fi
+
+persist_nudge=""
+if [[ "${persist_label}" == "LIVE_PERSIST" ]]; then
+	persist_status="ACTIVE (${persist_src}, label LIVE_PERSIST)"
+elif [[ -e /dev/disk/by-label/LIVE_PERSIST ]]; then
+	persist_status="INACTIVE (LIVE_PERSIST present, booted RAM-only)"
+	persist_nudge="  Tip: Reboot and select 'Bluefin-WTG Live (Persistent USB)' in GRUB."
+else
+	persist_status="RAM-only fallback (no LIVE_PERSIST partition detected)"
+	persist_nudge="  Tip: Run 'ujust persistence' (Claim free USB space for persistent storage, then reboot)."
+fi
+
+if command -v clear >/dev/null 2>&1 && [[ -t 1 ]]; then
+	clear
+fi
+
+cat <<BANNER
+================================================================
+  bluefin-wtg Live USB
+================================================================
+  Persistence : ${persist_status}
+  Free on /   : ${root_avail:-unknown}
+BANNER
+if [[ -n "${persist_nudge}" ]]; then
+	printf '%s\n' "${persist_nudge}"
+fi
+cat <<BANNER
+
+  Quick commands:
+    ujust persistence        Claim free USB space for persistent storage, then reboot
+    ujust hardware-check     Wi-Fi / BT / Audio / GPU / NPU / Camera / Sleep
+    ujust setup-workspace    Install agy-box-manager and start an isolated lab
+    ujust install-os         Launch liveinst clean installer when ready
+    ujust strix-halo-status  Check Strix Halo GTT memory on Framework Desktop
+================================================================
+BANNER
+
+exec "${SHELL:-/bin/bash}"
+EOF
+chmod 0755 /usr/local/bin/bluefin-wtg-live-welcome
+
+install -d -m 0755 /etc/skel/.config/autostart
+shopt -s nullglob
+for f in /etc/xdg/autostart/*welcome*.desktop /etc/xdg/autostart/*liveinst*.desktop /etc/xdg/autostart/*anaconda*.desktop; do
+	base="$(basename "${f}")"
+	if [[ "${base}" == "bluefin-wtg-live-welcome.desktop" ]]; then
+		continue
+	fi
+	cat >"/etc/skel/.config/autostart/${base}" <<'EOF'
+[Desktop Entry]
+Type=Application
+Hidden=true
+EOF
+done
+shopt -u nullglob
+
+cat >/etc/skel/.config/autostart/bluefin-wtg-live-welcome.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=bluefin-wtg Live Welcome
+Comment=Open the bluefin-wtg Live USB status banner and quick commands
+Exec=/usr/local/bin/bluefin-wtg-live-welcome
+Icon=utilities-terminal
+Terminal=true
+X-GNOME-Autostart-enabled=true
+EOF
