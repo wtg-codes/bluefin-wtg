@@ -97,7 +97,7 @@ fi
 
 before_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"
 sfdisk --relocate gpt-bak-std "${DEV}"
-printf 'type=linux\n' | sfdisk --append "${DEV}"
+printf 'type=linux\n' | sfdisk --append --no-reread "${DEV}"
 partx -u "${DEV}" || partprobe "${DEV}" || true
 udevadm settle
 after_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"

@@ -118,7 +118,7 @@ persistence:
 
     before_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"
     sudo sfdisk --relocate gpt-bak-std "${DEV}"
-    printf 'type=linux\n' | sudo sfdisk --append "${DEV}"
+    printf 'type=linux\n' | sudo sfdisk --append --no-reread "${DEV}"
     sudo partx -u "${DEV}" || sudo partprobe "${DEV}" || true
     sudo udevadm settle
     after_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"
