@@ -108,6 +108,12 @@ if [[ -z "${new_part}" || ! -b "${new_part}" ]]; then
 	exit 1
 fi
 
+umount "${new_part}" 2>/dev/null || true
+dev_mnt="$(findmnt -no TARGET "${DEV}" 2>/dev/null || true)"
+if [[ "${dev_mnt}" == /run/media/* ]]; then
+	umount "${DEV}" 2>/dev/null || true
+fi
+
 mkfs.ext4 -F -L LIVE_PERSIST "${new_part}"
 
 tmpmnt="$(mktemp -d)"
