@@ -29,14 +29,27 @@ flowchart LR
 
 1. Open the [**Build Live ISO** workflow](https://github.com/wtg-codes/bluefin-wtg/actions/workflows/build-live-iso.yml) and pick the latest green run (`stable` builds automatically on promotion/release; `workflow_dispatch` builds any tag).
 2. Scroll to **Artifacts** and download **`bluefin-wtg-<tag>-live-usb`**.
-3. Extract the `.zip` and verify the checksum:
+
+### Fastest Path — One Command (Unzip + Verify + Flash + Persistence)
+
+Run this single script from the repo root (replace `/dev/sdX` after checking `lsblk`). It unzips the archive, verifies SHA-256, unmounts the USB stick, flashes it, creates `LIVE_PERSIST` across the remaining free space, and flips UEFI GRUB's default to **`Bluefin-WTG Live (Persistent USB)`**:
+
+```bash
+sudo ./iso/live/flash-live-usb.sh ~/Downloads/bluefin-wtg-stable-testing-live-usb.zip /dev/sdX
+```
+
+*(Pass `--no-persist` to flash only, or pass an already-extracted `.iso` path.)*
+
+### Manual Path
+
+1. Extract the `.zip` and verify the checksum:
 
 ```bash
 unzip bluefin-wtg-stable-testing-live-usb.zip
 sha256sum -c bluefin-wtg-stable-testing-live.iso.sha256
 ```
 
-4. Write the **extracted `.iso`** to your USB stick using any of:
+2. Write the **extracted `.iso`** to your USB stick using any of:
    - **Impression** or **Fedora Media Writer** (recommended GUI)
    - **Ventoy** (copy the extracted `.iso` onto the Ventoy partition)
    - **`dd`** (verify your USB device path with `lsblk` first):
