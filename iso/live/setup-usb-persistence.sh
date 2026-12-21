@@ -120,9 +120,32 @@ mkdir -p "${tmpmnt}/LiveOS/overlayfs" "${tmpmnt}/LiveOS/ovlwork"
 sync
 umount "${tmpmnt}"
 
+grub_updated=0
+efi_part="$(lsblk -nro PATH,FSTYPE "${DEV}" | awk '$2=="vfat" && !found { found=$1 } END { if (found) print found }')"
+if [[ -n "${efi_part}" && -b "${efi_part}" ]]; then
+	if mount "${efi_part}" "${tmpmnt}" 2>/dev/null; then
+		shopt -s nullglob
+		for cfg in "${tmpmnt}"/EFI/*/grub.cfg; do
+			if grep -q '^set default="0"$' "${cfg}"; then
+				sed -i 's/^set default="0"$/set default="1"/' "${cfg}"
+				grub_updated=1
+			fi
+		done
+		shopt -u nullglob
+		sync
+		umount "${tmpmnt}"
+	fi
+fi
+
 echo ""
 echo "Created ext4 LIVE_PERSIST partition on ${new_part} with /LiveOS/overlayfs and /LiveOS/ovlwork."
-echo "Next steps:"
-echo "  1. Boot from this USB stick."
-echo "  2. Select 'Bluefin-WTG Live (Persistent USB)' in GRUB."
+if ((grub_updated == 1)); then
+	echo "Updated UEFI GRUB default to 'Bluefin-WTG Live (Persistent USB)'."
+	echo "Next steps:"
+	echo "  1. Boot from this USB stick (defaults straight to Persistent USB)."
+else
+	echo "Next steps:"
+	echo "  1. Boot from this USB stick."
+	echo "  2. Select 'Bluefin-WTG Live (Persistent USB)' in GRUB."
+fi
 echo "  Note: 'Install to Hard Drive' remains available; 'bootc upgrade' still requires an installed system."
