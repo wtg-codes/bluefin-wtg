@@ -164,6 +164,14 @@ while IFS= read -r part; do
 	fi
 done < <(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }')
 
+echo "Wiping old partition and filesystem signatures on ${DEV}..."
+while IFS= read -r part; do
+	if [[ -n "${part}" ]]; then
+		wipefs -a "${part}" >/dev/null 2>&1 || true
+	fi
+done < <(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }')
+wipefs -a "${DEV}" >/dev/null 2>&1 || true
+
 echo "Flashing ${ISO_FILE} to ${DEV}..."
 dd if="${ISO_PATH}" of="${DEV}" bs=4M status=progress oflag=sync
 sync
