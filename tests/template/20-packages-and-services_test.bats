@@ -68,6 +68,7 @@ teardown() {
 	run bash "${SCRIPT}"
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"::group:: Install Default Packages"* ]]
+	[[ "$output" == *"::group:: Remove Conflicting Software Store"* ]]
 	[[ "$output" == *"::group:: Install uupd"* ]]
 	[[ "$output" == *"::group:: Enable update services"* ]]
 	[[ "$output" == *"::endgroup::"* ]]
@@ -78,7 +79,8 @@ teardown() {
 	[ "$status" -eq 0 ]
 
 	mapfile -t calls <"${DNF5_LOG}"
-	[ "${calls[0]}" = "install -y just gum fzf jq distrobox" ]
+	[ "${calls[0]}" = "install -y just gum fzf jq distrobox vulkan-tools" ]
+	[ "${calls[1]}" = "remove -y gnome-software gnome-software-rpm-ostree" ]
 }
 
 @test "20-packages-and-services: installs uupd from its COPR in isolation" {
@@ -88,10 +90,10 @@ teardown() {
 	[ "$status" -eq 0 ]
 
 	mapfile -t calls <"${DNF5_LOG}"
-	[ "${#calls[@]}" -eq 4 ]
-	[ "${calls[1]}" = "-y copr enable ublue-os/packages" ]
-	[ "${calls[2]}" = "-y copr disable ublue-os/packages" ]
-	[ "${calls[3]}" = "-y install --enablerepo=copr:copr.fedorainfracloud.org:ublue-os:packages uupd" ]
+	[ "${#calls[@]}" -eq 5 ]
+	[ "${calls[2]}" = "-y copr enable ublue-os/packages" ]
+	[ "${calls[3]}" = "-y copr disable ublue-os/packages" ]
+	[ "${calls[4]}" = "-y install --enablerepo=copr:copr.fedorainfracloud.org:ublue-os:packages uupd" ]
 }
 
 @test "20-packages-and-services: enables the update timers" {

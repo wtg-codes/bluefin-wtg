@@ -12,22 +12,14 @@
 # App IDs are listed at https://flathub.org/ and verified by
 # `just validate-flatpaks` before a change can land.
 
-# Email, calendar and newsgroup client. Fedora ships no mail client by default.
-[Flatpak Preinstall org.mozilla.Thunderbird]
+# Email, calendar and newsgroup client (ESR is the active Flathub branch;
+# org.mozilla.Thunderbird is EOL on Flathub).
+[Flatpak Preinstall org.mozilla.thunderbird_esr]
 Branch=stable
 
 # Audit and restrict the permissions of installed Flatpaks. There is no RPM
 # equivalent, so this only makes sense as a Flatpak.
 [Flatpak Preinstall com.github.tchx84.Flatseal]
-Branch=stable
-
-# Browse and install GNOME Shell extensions. The packaged gnome-extensions-app
-# can only configure extensions that are already installed.
-[Flatpak Preinstall com.mattjakeman.ExtensionManager]
-Branch=stable
-
-# GNOME image viewer.
-[Flatpak Preinstall org.gnome.Loupe]
 Branch=stable
 
 # Visual Studio Code editor.
