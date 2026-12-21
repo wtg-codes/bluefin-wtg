@@ -6,8 +6,8 @@
 ##
 ## Claims unallocated free space on the removable USB drive backing the Live
 ## session, creates an ext4 LIVE_PERSIST partition with the OverlayFS directory
-## layout expected by dracut dmsquash-live, and offers to reboot into
-## "Bluefin-WTG Live (Persistent USB)".
+## layout expected by dracut dmsquash-live, sets the UEFI GRUB default to
+## "Bluefin-WTG Live (Persistent USB)" when present, and offers to reboot.
 
 # Claim free space on the Live USB drive for persistent LIVE_PERSIST storage
 [group('System')]
@@ -141,8 +141,30 @@ persistence:
     sync
     sudo umount "${tmpmnt}"
 
+    grub_updated=0
+    efi_part="$(lsblk -nro PATH,FSTYPE "${DEV}" | awk '$2=="vfat" && !found { found=$1 } END { if (found) print found }')"
+    if [[ -n "${efi_part}" && -b "${efi_part}" ]]; then
+        if sudo mount "${efi_part}" "${tmpmnt}" 2>/dev/null; then
+            shopt -s nullglob
+            for cfg in "${tmpmnt}"/EFI/*/grub.cfg; do
+                if sudo grep -q '^set default="0"$' "${cfg}"; then
+                    sudo sed -i 's/^set default="0"$/set default="1"/' "${cfg}"
+                    grub_updated=1
+                fi
+            done
+            shopt -u nullglob
+            sync
+            sudo umount "${tmpmnt}"
+        fi
+    fi
+
     echo ""
     echo "Created ext4 LIVE_PERSIST partition on ${new_part} with /LiveOS/overlayfs and /LiveOS/ovlwork."
+    if ((grub_updated == 1)); then
+        echo "Updated UEFI GRUB default to 'Bluefin-WTG Live (Persistent USB)'."
+    else
+        echo "Could not update UEFI GRUB default automatically; select 'Bluefin-WTG Live (Persistent USB)' in GRUB on reboot."
+    fi
     echo ""
 
     do_reboot=0
@@ -161,5 +183,9 @@ persistence:
     if ((do_reboot == 1)); then
         sudo systemctl reboot
     else
-        echo "When ready, reboot and select 'Bluefin-WTG Live (Persistent USB)' in GRUB."
+        if ((grub_updated == 1)); then
+            echo "When ready, reboot to boot straight into 'Bluefin-WTG Live (Persistent USB)'."
+        else
+            echo "When ready, reboot and select 'Bluefin-WTG Live (Persistent USB)' in GRUB."
+        fi
     fi
