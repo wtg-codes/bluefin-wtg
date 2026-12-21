@@ -85,12 +85,15 @@ if [[ -n "${persist_src}" ]]; then
 	persist_label="$(blkid -s LABEL -o value "${persist_src}" 2>/dev/null || true)"
 fi
 
+persist_nudge=""
 if [[ "${persist_label}" == "LIVE_PERSIST" ]]; then
 	persist_status="ACTIVE (${persist_src}, label LIVE_PERSIST)"
 elif [[ -e /dev/disk/by-label/LIVE_PERSIST ]]; then
 	persist_status="INACTIVE (LIVE_PERSIST present, booted RAM-only)"
+	persist_nudge="  Tip: Reboot and select 'Bluefin-WTG Live (Persistent USB)' in GRUB."
 else
 	persist_status="RAM-only fallback (no LIVE_PERSIST partition detected)"
+	persist_nudge="  Tip: Run 'ujust persistence' (Claim free USB space for persistent storage, then reboot)."
 fi
 
 if command -v clear >/dev/null 2>&1 && [[ -t 1 ]]; then
@@ -103,8 +106,14 @@ cat <<BANNER
 ================================================================
   Persistence : ${persist_status}
   Free on /   : ${root_avail:-unknown}
+BANNER
+if [[ -n "${persist_nudge}" ]]; then
+	printf '%s\n' "${persist_nudge}"
+fi
+cat <<BANNER
 
   Quick commands:
+    ujust persistence        Claim free USB space for persistent storage, then reboot
     ujust hardware-check     Wi-Fi / BT / Audio / GPU / NPU / Camera / Sleep
     ujust setup-workspace    Install agy-box-manager and start an isolated lab
     ujust install-os         Launch liveinst clean installer when ready
@@ -117,14 +126,19 @@ EOF
 chmod 0755 /usr/local/bin/bluefin-wtg-live-welcome
 
 install -d -m 0755 /etc/skel/.config/autostart
-if [[ -f /etc/xdg/autostart/fedora-welcome.desktop ]]; then
-	cat >/etc/skel/.config/autostart/fedora-welcome.desktop <<'EOF'
+shopt -s nullglob
+for f in /etc/xdg/autostart/*welcome*.desktop /etc/xdg/autostart/*liveinst*.desktop /etc/xdg/autostart/*anaconda*.desktop; do
+	base="$(basename "${f}")"
+	if [[ "${base}" == "bluefin-wtg-live-welcome.desktop" ]]; then
+		continue
+	fi
+	cat >"/etc/skel/.config/autostart/${base}" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Welcome to Fedora
 Hidden=true
 EOF
-fi
+done
+shopt -u nullglob
 
 cat >/etc/skel/.config/autostart/bluefin-wtg-live-welcome.desktop <<'EOF'
 [Desktop Entry]
