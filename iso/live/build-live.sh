@@ -146,6 +146,15 @@ EOF
 done
 shopt -u nullglob
 
+# Prevent livesys-gnome from copying org.fedoraproject.welcome-screen.desktop
+# into /home/liveuser/.config/autostart/ at boot (keeps liveinst.desktop intact).
+rm -f /usr/share/applications/org.fedoraproject.welcome-screen.desktop \
+	/usr/share/anaconda/gnome/org.fedoraproject.welcome-screen.desktop \
+	/etc/xdg/autostart/org.fedoraproject.welcome-screen.desktop
+if [[ -f /usr/libexec/livesys/sessions.d/livesys-gnome ]]; then
+	sed -i '/welcome-screen/d' /usr/libexec/livesys/sessions.d/livesys-gnome
+fi
+
 cat >/etc/skel/.config/autostart/bluefin-wtg-live-welcome.desktop <<'EOF'
 [Desktop Entry]
 Type=Application
