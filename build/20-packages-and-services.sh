@@ -14,8 +14,9 @@ set -euo pipefail
 #   gum       - interactive prompts used by the shared and custom ujust recipes
 #   fzf       - ujust --choose, without a first-use Homebrew download
 #   jq        - the ublue setup hooks and several recipes
-#   distrobox - container workspace manager for agy-box
-#   uupd      - background update policy, from the ublue-os/packages COPR
+#   distrobox    - container workspace manager for agy-box
+#   vulkan-tools - vulkaninfo for hardware-check GPU/Vulkan diagnostics
+#   uupd         - background update policy, from the ublue-os/packages COPR
 ###############################################################################
 
 # Source helper functions
@@ -27,7 +28,16 @@ shopt -s nullglob
 
 echo "::group:: Install Default Packages"
 
-dnf5 install -y just gum fzf jq distrobox
+dnf5 install -y just gum fzf jq distrobox vulkan-tools
+
+echo "::endgroup::"
+
+echo "::group:: Remove Conflicting Software Store"
+
+# Bazaar (preinstalled via Flathub from projectbluefin/common) is the single
+# batteries-included app store; remove base Silverblue's GNOME Software so users
+# do not see a second half-disabled Software app alongside Bazaar.
+dnf5 remove -y gnome-software gnome-software-rpm-ostree
 
 echo "::endgroup::"
 
