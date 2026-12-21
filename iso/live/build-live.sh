@@ -86,6 +86,7 @@ set -euo pipefail
 
 root_avail="$(df -h --output=avail / | awk 'NR==2 { print $1 }')"
 persist_src="$(findmnt -n -o SOURCE /run/initramfs/overlayfs 2>/dev/null || true)"
+persist_src="${persist_src%%\[*}"
 persist_label=""
 if [[ -n "${persist_src}" ]]; then
 	persist_label="$(blkid -s LABEL -o value "${persist_src}" 2>/dev/null || true)"

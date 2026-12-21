@@ -116,9 +116,14 @@ persistence:
         exit 0
     fi
 
+    # Only the trailing unallocated gap after the last partition is claimed
+    # (after relocating the backup GPT header to the end of the disk). Use
+    # --no-reread so live-booted in-use USBs do not fail with EBUSY before
+    # partx -u updates the kernel view. The GRUB default flip below updates
+    # the writable UEFI ESP copy only (BIOS/CSM remains default 0).
     before_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"
     sudo sfdisk --relocate gpt-bak-std "${DEV}"
-    printf 'type=linux\n' | sudo sfdisk --append "${DEV}"
+    printf 'type=linux\n' | sudo sfdisk --append --no-reread "${DEV}"
     sudo partx -u "${DEV}" || sudo partprobe "${DEV}" || true
     sudo udevadm settle
     after_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"
@@ -129,7 +134,8 @@ persistence:
         exit 1
     fi
 
-    sudo mkfs.ext4 -L LIVE_PERSIST "${new_part}"
+    sudo umount "${new_part}" 2>/dev/null || true
+    sudo mkfs.ext4 -F -L LIVE_PERSIST "${new_part}"
 
     tmpmnt="$(mktemp -d)"
     cleanup() {
