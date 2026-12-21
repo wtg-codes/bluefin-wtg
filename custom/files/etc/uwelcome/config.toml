@@ -1,0 +1,49 @@
+version = 1
+color = "auto"
+
+[motd]
+messages = []
+commands = []
+
+[greeting]
+message = "Welcome to bluefin-wtg"
+
+[[commands]]
+cmd = "ujust --choose"
+desc = "cmd_list"
+
+[[commands]]
+cmd = "ujust setup-workspace"
+desc = "Install agy-box-manager & workspace container"
+
+[[commands]]
+cmd = "ujust hardware-check"
+desc = "Run live/installed hardware check"
+
+[[commands]]
+cmd = "ujust persistence"
+desc = "Set up persistent storage on Live USB"
+
+[[commands]]
+cmd = "ujust strix-halo-tune"
+desc = "Apply AMD Strix Halo performance tuning"
+
+[[commands]]
+cmd = "uwelcome toggle"
+desc = "banner_toggle"
+
+[[commands]]
+cmd = "brew help"
+desc = "cli_pkg"
+
+[[links]]
+name = "issues"
+url = "https://github.com/wtg-codes/bluefin-wtg/issues"
+
+[[links]]
+name = "docs"
+url = "https://github.com/wtg-codes/bluefin-wtg#readme"
+
+[[links]]
+name = "source"
+url = "https://github.com/wtg-codes/bluefin-wtg"

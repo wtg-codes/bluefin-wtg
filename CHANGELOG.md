@@ -28,6 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Documented GitHub Rulesets protecting `main` and `stable` (deletion, non-fast-forward, PR required) and requiring PR CI checks on `main`.
 - Added Titanoboa Live GNOME Desktop ISO builder (`iso/live/Containerfile`, `iso/live/build-live.sh`, `iso/live/iso.yaml`) and manual `Build Live ISO` GitHub Actions workflow (`.github/workflows/build-live-iso.yml`, `workflow_dispatch`, uploads `bluefin-wtg-<tag>-live-usb` artifact retained for 90 days; extract `.zip` for `bluefin-wtg-<tag>-live.iso` and `.sha256`).
 - Overhauled `README.md` with live status badges, top-level ISO download links (noting GitHub's 2 GB Release asset cap and 90-day artifact retention), Mermaid architecture and release-pipeline diagrams, side-by-side hardware table, and collapsible extension/Flatpak lists.
+- Customized `custom/files/etc/uwelcome/config.toml` for `bluefin-wtg` branding (removes broken Nerd Font glyph), `ujust` quick-start commands (`setup-workspace`, `hardware-check`, `persistence`, `strix-halo-tune`), and `wtg-codes/bluefin-wtg` links (`#223`).
 
 ### Removed
 
