@@ -108,7 +108,7 @@ if [[ -z "${new_part}" || ! -b "${new_part}" ]]; then
 	exit 1
 fi
 
-mkfs.ext4 -L LIVE_PERSIST "${new_part}"
+mkfs.ext4 -F -L LIVE_PERSIST "${new_part}"
 
 tmpmnt="$(mktemp -d)"
 cleanup() {

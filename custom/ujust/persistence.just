@@ -129,7 +129,7 @@ persistence:
         exit 1
     fi
 
-    sudo mkfs.ext4 -L LIVE_PERSIST "${new_part}"
+    sudo mkfs.ext4 -F -L LIVE_PERSIST "${new_part}"
 
     tmpmnt="$(mktemp -d)"
     cleanup() {
