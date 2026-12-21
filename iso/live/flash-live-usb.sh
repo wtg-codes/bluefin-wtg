@@ -175,8 +175,19 @@ wipefs -a "${DEV}" >/dev/null 2>&1 || true
 echo "Flashing ${ISO_FILE} to ${DEV}..."
 dd if="${ISO_PATH}" of="${DEV}" bs=4M status=progress oflag=sync
 sync
-partx -u "${DEV}" 2>/dev/null || partprobe "${DEV}" 2>/dev/null || true
+blockdev --rereadpt "${DEV}" 2>/dev/null || partprobe "${DEV}" 2>/dev/null || partx -u "${DEV}" 2>/dev/null || true
+udevadm trigger --subsystem-match=block --sysname-match="$(basename "${DEV}")*" 2>/dev/null || true
 udevadm settle
+if ((DO_PERSIST == 1)); then
+	for _ in 1 2 3 4 5 6 7 8 9 10; do
+		if grep -Fxq "Bluefin-WTG-Live" <<<"$(lsblk -nro LABEL "${DEV}" 2>/dev/null || true)"; then
+			break
+		fi
+		sleep 0.5
+		udevadm trigger --subsystem-match=block --sysname-match="$(basename "${DEV}")*" 2>/dev/null || true
+		udevadm settle
+	done
+fi
 
 if ((DO_PERSIST == 1)); then
 	echo ""
