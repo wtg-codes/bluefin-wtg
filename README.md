@@ -134,7 +134,7 @@ Custom recipes in `custom/ujust/` are merged into `/usr/share/ublue-os/just/60-c
 
 | Recipe | Scope | Description |
 | --- | --- | --- |
-| `ujust setup-workspace` | All hosts | Assembles the `agy-box` container (`ghcr.io/wtg-codes/agy-box:latest`) from `/usr/share/bluefin-wtg/distrobox.ini`. |
+| `ujust setup-workspace` | All hosts | Installs `~/.local/bin/agy-box-manager`, adds a GNOME app launcher (`agy-box-manager.desktop`) with an optional dock pin, and provisions a box via `agy-box-manager install` (`sandbox` default or `workstation`, using a standard `agy-box-<adj>-<noun>` name or a custom name). |
 | `ujust strix-halo-tune` | Framework Desktop only | Idempotently adds Strix Halo kernel arguments (`iommu=pt`, `pcie_aspm.policy=performance`, `amdgpu.runpm=0`, `ttm.pages_limit=33554432`, `ttm.page_pool_size=33554432`, `transparent_hugepage=always`, `numa_balancing=disable`), writes `/etc/sysctl.d/90-strix-halo.conf` (`vm.compaction_proactiveness = 20`, `vm.compact_unevictable_allowed = 1`), and reloads `sysctl`. |
 | `ujust strix-halo-status` | Framework Desktop only | Prints `/proc/cmdline`, `dmesg` `GTT memory ready` sizing, and active compaction sysctl values. |
 | `ujust strix-halo-reset` | Framework Desktop only | Removes the Strix Halo kernel arguments and `/etc/sysctl.d/90-strix-halo.conf`, then reloads `sysctl`. |

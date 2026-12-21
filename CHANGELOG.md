@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Installed `distrobox` in `build/20-packages-and-services.sh` so development toolchains live in containers instead of on the host.
-- Added `custom/files/usr/share/bluefin-wtg/distrobox.ini` and `ujust setup-workspace` (`custom/ujust/setup-workspace.just`) to provision `agy-box`.
+- Updated `ujust setup-workspace` (`custom/ujust/setup-workspace.just`) to install `~/.local/bin/agy-box-manager`, add a GNOME desktop launcher (`agy-box-manager.desktop`) with optional dock pin, and run `agy-box-manager install` (`sandbox` default or `workstation`, standard `agy-box-<adj>-<noun>` name or custom name). Removed obsolete `custom/files/usr/share/bluefin-wtg/distrobox.ini`.
 - Added opt-in Framework Desktop tuning recipes in `custom/ujust/strix-halo.just` (`strix-halo-tune`, `strix-halo-status`, `strix-halo-reset`) for `#191`.
 - Added `docs/OVERHAUL_PLAN.md`, `SECURITY.md`, `TODO.md`, and `CHANGELOG.md`.
 - Enabled `build/40-gnome-extensions.sh` in `Containerfile` with pinned, SHA-256-verified GNOME 50 extensions (`caffeine@patapon.info`, `blur-my-shell@aunetx`, `dash-to-dock@micxgx.gmail.com`, `appindicatorsupport@rgcjonas.gmail.com`, `gsconnect@andyholmes.github.io`, `logomenu@aryan_k`, plus `projectbluefin/bluefin-bling` `power-status-color` and `syncthing-toggle`).
