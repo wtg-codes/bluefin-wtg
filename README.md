@@ -169,13 +169,13 @@ Installed from Flathub (`Branch=stable`) on first boot alongside upstream `proje
 
 ### `v0.9.0` Artwork
 
-Three council-selected Space-Dino wallpapers are packaged under `custom/files/usr/share/backgrounds/bluefin-wtg/` (~1.45 MB total) and registered via `custom/files/usr/share/gnome-background-properties/bluefin-wtg.xml` so they appear in **GNOME Settings -> Appearance**:
+Three council-selected Space-Dino wallpapers are packaged under `custom/files/usr/share/backgrounds/bluefin-wtg/` (~1.45 MB total) and registered via `custom/files/usr/share/gnome-background-properties/bluefin-wtg.xml` so they appear in **GNOME Settings -> Appearance**. `custom/files/usr/share/glib-2.0/schemas/zz2-bluefin-wtg-wallpaper.gschema.override` sets **Strix Halo Observatory** as the out-of-the-box default (upstream `bluefin-dynamic-wallpaper` automatically respects any non-`*-bluefin.xml` default):
 
+- **Strix Halo Observatory** (`strix-halo-observatory.jpg`, **default**)
 - **Cockpit Horizon** (`cockpit-horizon.jpg`)
-- **Strix Halo Observatory** (`strix-halo-observatory.jpg`)
 - **Orbital Deinonychus** (`orbital-deinonychus.jpg`)
 
-Removing `custom/files/usr/share/backgrounds/bluefin-wtg/` and its background XML restores the upstream Bluefin defaults.
+Removing `custom/files/usr/share/backgrounds/bluefin-wtg/`, its background XML, and `zz2-bluefin-wtg-wallpaper.gschema.override` restores the upstream Bluefin defaults.
 
 ## Security and Signing
 

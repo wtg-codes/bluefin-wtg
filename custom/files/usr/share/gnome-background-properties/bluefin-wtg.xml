@@ -2,16 +2,16 @@
 <!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
 <wallpapers>
   <wallpaper deleted="false">
-    <name>bluefin-wtg: Cockpit Horizon</name>
-    <filename>/usr/share/backgrounds/bluefin-wtg/cockpit-horizon.jpg</filename>
-    <filename-dark>/usr/share/backgrounds/bluefin-wtg/cockpit-horizon.jpg</filename-dark>
+    <name>bluefin-wtg: Strix Halo Observatory</name>
+    <filename>/usr/share/backgrounds/bluefin-wtg/strix-halo-observatory.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/bluefin-wtg/strix-halo-observatory.jpg</filename-dark>
     <options>zoom</options>
     <shade_type>solid</shade_type>
   </wallpaper>
   <wallpaper deleted="false">
-    <name>bluefin-wtg: Strix Halo Observatory</name>
-    <filename>/usr/share/backgrounds/bluefin-wtg/strix-halo-observatory.jpg</filename>
-    <filename-dark>/usr/share/backgrounds/bluefin-wtg/strix-halo-observatory.jpg</filename-dark>
+    <name>bluefin-wtg: Cockpit Horizon</name>
+    <filename>/usr/share/backgrounds/bluefin-wtg/cockpit-horizon.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/bluefin-wtg/cockpit-horizon.jpg</filename-dark>
     <options>zoom</options>
     <shade_type>solid</shade_type>
   </wallpaper>

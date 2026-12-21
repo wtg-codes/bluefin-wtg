@@ -31,4 +31,4 @@ Tracking checklist for the `bluefin-wtg` overhaul on `projectbluefin/finpilot`. 
 - [x] Add on-demand `Build Installer ISO` workflow (`.github/workflows/build-iso.yml`, `workflow_dispatch`)
 - [x] Add Titanoboa Live GNOME Desktop ISO builder (`iso/live/`) and on-demand `Build Live ISO` workflow (`.github/workflows/build-live-iso.yml`, `workflow_dispatch`)
 - [ ] Audit remaining inherited `common/bluefin` Brewfiles before adding extras under `custom/`
-- [x] Add 3 `v0.9.0` Space-Dino wallpapers (`Cockpit Horizon`, `Strix Halo Observatory`, `Orbital Deinonychus`) and GNOME background XML (`#216` — in Draft PR)
+- [x] Add 3 `v0.9.0` Space-Dino wallpapers (`Strix Halo Observatory` default, `Cockpit Horizon`, `Orbital Deinonychus`), GNOME background XML, and `zz2-bluefin-wtg-wallpaper.gschema.override` (`#216` — in Draft PR)
