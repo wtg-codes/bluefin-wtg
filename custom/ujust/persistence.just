@@ -84,8 +84,11 @@ persistence:
         exit 1
     fi
 
-    free_sectors="$(sudo sfdisk --list-free "${DEV}" 2>/dev/null | awk 'NF>=3 && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ { last=$3 } END { print last+0 }')"
-    if [[ "${free_sectors}" -lt 524288 ]]; then
+    disk_bytes="$(lsblk -bdno SIZE "${DEV}" 2>/dev/null | tr -d '[:space:]' || echo 0)"
+    disk_sectors="$((disk_bytes / 512))"
+    last_end="$(sudo sfdisk -d "${DEV}" 2>/dev/null | awk -F'[,= ]+' '/start=/{ s=0; sz=0; for(i=1;i<NF;i++){ if($i=="start") s=$(i+1); if($i=="size") sz=$(i+1) } if(s+sz>m) m=s+sz } END{ print m+0 }')"
+    free_sectors="$((disk_sectors - last_end - 34))"
+    if [[ "${last_end}" -eq 0 || "${free_sectors}" -lt 524288 ]]; then
         echo "Error: insufficient unallocated free space on ${DEV} (found ${free_sectors} sectors; need at least 256 MiB)." >&2
         exit 1
     fi
@@ -114,8 +117,9 @@ persistence:
     fi
 
     before_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"
+    sudo sfdisk --relocate gpt-bak-std "${DEV}"
     printf 'type=linux\n' | sudo sfdisk --append "${DEV}"
-    sudo partprobe "${DEV}" || true
+    sudo partx -u "${DEV}" || sudo partprobe "${DEV}" || true
     sudo udevadm settle
     after_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"
 
