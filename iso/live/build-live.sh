@@ -7,10 +7,16 @@ IMAGE_REF="${IMAGE_REF:-ghcr.io/wtg-codes/bluefin-wtg:stable-testing}"
 mkdir -p "$(realpath /root)"
 mount -o remount,rw /proc/sys || true
 
-dnf5 install -y --setopt=install_weak_deps=0 \
+# Containerfile sets install_weak_deps=0 globally in /etc/dnf/dnf.conf.
+# Enable weak deps here so anaconda-live pulls in the Web UI stack it needs.
+dnf5 install -y --setopt=install_weak_deps=1 \
 	dracut-live \
 	livesys-scripts \
 	anaconda-live \
+	firefox \
+	anaconda-webui \
+	cockpit-ws \
+	cockpit-bridge \
 	libblockdev-btrfs \
 	libblockdev-lvm \
 	libblockdev-dm \
@@ -60,7 +66,7 @@ Before=local-fs.target umount.target
 What=tmpfs
 Where=/var/tmp
 Type=tmpfs
-Options=size=50%%,nr_inodes=1m,x-systemd.graceful-option=usrquota
+Options=size=50%,nr_inodes=1m,x-systemd.graceful-option=usrquota
 
 [Install]
 WantedBy=local-fs.target
