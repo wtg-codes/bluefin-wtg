@@ -28,6 +28,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Documented GitHub Rulesets protecting `main` and `stable` (deletion, non-fast-forward, PR required) and requiring PR CI checks on `main`.
 - Added Titanoboa Live GNOME Desktop ISO builder (`iso/live/Containerfile`, `iso/live/build-live.sh`, `iso/live/iso.yaml`) and manual `Build Live ISO` GitHub Actions workflow (`.github/workflows/build-live-iso.yml`, `workflow_dispatch`, uploads `bluefin-wtg-<tag>-live-usb` artifact retained for 90 days; extract `.zip` for `bluefin-wtg-<tag>-live.iso` and `.sha256`).
 - Overhauled `README.md` with live status badges, top-level ISO download links (noting GitHub's 2 GB Release asset cap and 90-day artifact retention), Mermaid architecture and release-pipeline diagrams, side-by-side hardware table, and collapsible extension/Flatpak lists.
+- Added `Bluefin-WTG Live (Persistent USB)` GRUB entry (`rd.live.overlay=LABEL=LIVE_PERSIST rd.live.overlay.overlayfs=1`) to `iso/live/iso.yaml` and safe helper script `iso/live/setup-usb-persistence.sh` (`#211`).
+
+### Fixed
+
+- Fixed Live ISO **Install to Hard Drive** stalling at the Anaconda splash screen by enabling weak dependencies (`--setopt=install_weak_deps=1`) and explicitly installing `firefox`, `anaconda-webui`, `cockpit-ws`, and `cockpit-bridge` in `iso/live/build-live.sh` (`#211`).
+- Fixed `var-tmp.mount` syntax in `iso/live/build-live.sh` (`Options=size=50%` instead of `size=50%%`) (`#211`).
 
 ### Removed
 

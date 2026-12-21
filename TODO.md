@@ -36,4 +36,5 @@ Tracking checklist for the `bluefin-wtg` overhaul on `projectbluefin/finpilot`. 
 
 ## Backlog
 
+- [x] Fix Live ISO Anaconda Web UI (`install_weak_deps=1` + `firefox`, `anaconda-webui`, `cockpit-ws`, `cockpit-bridge`), fix `var-tmp.mount` (`size=50%`), and add `LIVE_PERSIST` GRUB entry + `iso/live/setup-usb-persistence.sh` (`#211`)
 - [ ] Audit remaining inherited `common/bluefin` Brewfiles before adding extras under `custom/`
