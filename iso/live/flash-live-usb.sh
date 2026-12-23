@@ -157,12 +157,16 @@ if ((ASSUME_YES != 1)); then
 	fi
 fi
 
-echo "Unmounting any mounted partitions on ${DEV}..."
-while IFS= read -r part; do
-	if [[ -n "${part}" ]]; then
-		umount "${part}" 2>/dev/null || true
-	fi
-done < <(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }')
+unmount_dev() {
+	while IFS= read -r path; do
+		if [[ -n "${path}" ]]; then
+			umount "${path}" 2>/dev/null || true
+		fi
+	done < <(lsblk -nro PATH "${DEV}" | tac)
+}
+
+echo "Unmounting any mounted partitions or whole-disk mounts on ${DEV}..."
+unmount_dev
 
 echo "Wiping old partition and filesystem signatures on ${DEV}..."
 while IFS= read -r part; do
@@ -190,6 +194,7 @@ if ((DO_PERSIST == 1)); then
 fi
 
 if ((DO_PERSIST == 1)); then
+	unmount_dev
 	echo ""
 	echo "Setting up LIVE_PERSIST and UEFI GRUB default..."
 	"${PERSIST_SCRIPT}" "${DEV}" --yes
