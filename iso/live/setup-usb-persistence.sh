@@ -95,11 +95,21 @@ if [[ "${ASSUME_YES}" -ne 1 ]]; then
 	fi
 fi
 
+unmount_dev() {
+	while IFS= read -r path; do
+		if [[ -n "${path}" ]]; then
+			umount "${path}" 2>/dev/null || true
+		fi
+	done < <(lsblk -nro PATH "${DEV}" | tac)
+}
+
+unmount_dev
 before_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"
 sfdisk --relocate gpt-bak-std "${DEV}"
-printf 'type=linux\n' | sfdisk --append "${DEV}"
+printf 'type=linux\n' | sfdisk --append --no-reread "${DEV}"
 partx -u "${DEV}" || partprobe "${DEV}" || true
 udevadm settle
+unmount_dev
 after_parts="$(lsblk -nro PATH,TYPE "${DEV}" | awk '$2=="part" { print $1 }' | sort)"
 
 new_part="$(comm -13 <(printf '%s\n' "${before_parts}") <(printf '%s\n' "${after_parts}") | tail -n 1)"
@@ -108,7 +118,7 @@ if [[ -z "${new_part}" || ! -b "${new_part}" ]]; then
 	exit 1
 fi
 
-mkfs.ext4 -L LIVE_PERSIST "${new_part}"
+mkfs.ext4 -F -L LIVE_PERSIST "${new_part}"
 
 tmpmnt="$(mktemp -d)"
 cleanup() {
