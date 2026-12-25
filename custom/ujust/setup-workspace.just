@@ -13,17 +13,29 @@ setup-workspace:
     set -euo pipefail
 
     MANAGER_URL="https://raw.githubusercontent.com/wtg-codes/agy-box/main/agy-box-manager"
+    ICON_URL="https://raw.githubusercontent.com/wtg-codes/agy-box/main/rootfs/usr/share/icons/hicolor/scalable/apps/agy-box-manager.svg"
     BIN_DIR="${HOME}/.local/bin"
     MANAGER_BIN="${BIN_DIR}/agy-box-manager"
     APPS_DIR="${HOME}/.local/share/applications"
+    ICONS_DIR="${HOME}/.local/share/icons/hicolor/scalable/apps"
+    ICON_FILE="${ICONS_DIR}/agy-box-manager.svg"
     DESKTOP_ID="agy-box-manager.desktop"
     DESKTOP_FILE="${APPS_DIR}/${DESKTOP_ID}"
 
-    mkdir -p "${BIN_DIR}" "${APPS_DIR}"
+    mkdir -p "${BIN_DIR}" "${APPS_DIR}" "${ICONS_DIR}"
 
     echo "Downloading agy-box-manager to ${MANAGER_BIN}..."
     curl -fsSL "${MANAGER_URL}" -o "${MANAGER_BIN}"
     chmod 0755 "${MANAGER_BIN}"
+
+    ICON_VALUE="utilities-terminal"
+    if curl -fsSL "${ICON_URL}" -o "${ICON_FILE}"; then
+        ICON_VALUE="agy-box-manager"
+        gtk-update-icon-cache -f -t "${HOME}/.local/share/icons/hicolor" 2>/dev/null || true
+    else
+        echo "Warning: could not download custom icon; falling back to ${ICON_VALUE}."
+        rm -f "${ICON_FILE}"
+    fi
 
     case ":${PATH}:" in
         *":${BIN_DIR}:"*) ;;
@@ -41,7 +53,7 @@ setup-workspace:
     Name=agy-box Manager
     Comment=Manage isolated Antigravity dev boxes
     Exec=${MANAGER_BIN}
-    Icon=utilities-terminal
+    Icon=${ICON_VALUE}
     Terminal=true
     Categories=Development;System;
     EOF
