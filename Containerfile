@@ -105,6 +105,16 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/build/20-packages-and-services.sh
 
+### TAILSCALE
+## Installs Tailscale from the vendor RPM repository, removes tailscale.repo
+## afterward, and enables tailscaled.service for first-boot sign-in.
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=cache,dst=/var/cache/rpm-ostree \
+    --mount=type=tmpfs,dst=/boot \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build/30-tailscale.sh
+
 ### GNOME SHELL EXTENSIONS
 ## Installs pinned GNOME Shell extensions system-wide, compiles their schemas,
 ## and enables them via zz1-custom-extensions.gschema.override.
